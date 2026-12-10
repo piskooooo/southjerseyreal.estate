@@ -25,6 +25,7 @@ const contactInput = {
   interest: "Buy a home",
   message: "Please contact me.",
   company: "",
+  newsletterOptIn: false,
   turnstileToken: "contact-token",
   sourcePath: "/contact?topic=buying",
 };
@@ -78,6 +79,7 @@ describe("cloud form requests", () => {
       interest: contactInput.interest,
       message: contactInput.message,
       company: contactInput.company,
+      newsletterOptIn: false,
       turnstileToken: contactInput.turnstileToken,
       sourcePath: contactInput.sourcePath,
       source: "contact_page",

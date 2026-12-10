@@ -66,6 +66,13 @@ established, so version numbers alone were not used as proof of deployment.
 
 Both public forms intentionally use the Turnstile action `turnstile-spin-v2`. This shared action is required by the saved Turnstile Spin workflow and its telemetry. It is not an endpoint ambiguity: each Edge Function independently checks the exact action, expected hostname, and browser origin before processing its own request shape.
 
+Apply the inquiry newsletter consent migration before releasing the inquiry
+opt-in in `contact-submit`. When selected, the contact form uses the existing
+Brevo confirmation template, list, and redirect with the email from the
+inquiry. The newsletter ledger records `contact_page` and
+`contact_page_newsletter_v1` and shares the per-email cooldown with the
+newsletter form.
+
 ## Public Build Variables
 
 Configure the Supabase, Turnstile, and Node values in both the Pages production and preview environments. They are compiled into the browser bundle and are not secrets. Configure the production GA4 measurement ID only in the production environment; leave it unset in preview. As a defense in depth, the client refuses to load a non-test Analytics ID anywhere except the exact canonical hostname `southjerseyreal.estate`, so local QA, `www`, and `*.pages.dev` traffic cannot enter the production property.

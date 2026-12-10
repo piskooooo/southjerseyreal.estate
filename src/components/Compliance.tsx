@@ -115,7 +115,7 @@ export function ContactConsent({ navigate }: { navigate: Navigate }) {
     <p className="form-disclosure form-consent">
       By submitting this form, you authorize {compliance.agentLicensedName} and {compliance.brokerLegalName} to
       contact you by phone or email about this inquiry. This is not consent to receive automated or prerecorded
-      marketing calls or texts. Submitting this form does not subscribe you to newsletters.{" "}
+      marketing calls or texts. Newsletter signup is optional and requires email confirmation.{" "}
       <InternalLink href="/privacy-policy" navigate={navigate} newTab>Privacy Policy</InternalLink>
       {" | "}
       <InternalLink href="/terms-of-service" navigate={navigate} newTab>Terms of Service</InternalLink>

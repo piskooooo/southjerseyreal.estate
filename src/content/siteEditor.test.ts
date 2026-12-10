@@ -21,6 +21,19 @@ import {
   type SitewideContent,
 } from "./siteEditor";
 
+describe("inquiry newsletter FAQ", () => {
+  it("updates the earlier answer and preserves owner edits", () => {
+    const legacy = structuredClone(managedContentSeeds.get("/faq")) as ManagedPageDocument;
+    const answer = legacy.resourcePage!.panels.find((panel) => panel.id === "communications")!.blocks[1];
+    answer.text = "No. The contact form only authorizes a response to your inquiry. Newsletter signup is separate and includes an email confirmation.";
+    const normalize = () => (normalizeManagedContent("/faq", legacy) as ManagedPageDocument)
+      .resourcePage!.panels.find((panel) => panel.id === "communications")!.blocks[1].text;
+    expect(normalize()).toContain("Select the newsletter checkbox on the contact form");
+    answer.text = "Owner-written newsletter guidance.";
+    expect(normalize()).toBe(answer.text);
+  });
+});
+
 describe("reviewed town introduction upgrades", () => {
   const legacyCounties = legacySummaries.counties as Record<string, Array<{
     id: string;

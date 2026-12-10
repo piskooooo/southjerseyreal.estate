@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ContactNotificationWork } from "./render.ts";
 
@@ -47,14 +48,14 @@ function notification(overrides: Partial<ContactNotificationWork> = {}) {
 describe("contact request and notification safety", () => {
   let handleRequest: (request: Request) => Promise<Response>;
   let environment: Record<string, string>;
-  let expectedSiteverifyCalls: number;
+  let expectedFetchCalls: number;
 
   beforeEach(async () => {
     vi.resetModules();
     vi.useFakeTimers();
     vi.setSystemTime(now);
     environment = { ...configuration };
-    expectedSiteverifyCalls = 0;
+    expectedFetchCalls = 0;
     rpc.mockReset();
     send.mockReset().mockResolvedValue({ messageId: "<local-test@example.com>", duplicate: false });
     vi.stubGlobal("fetch", vi.fn(() => { throw new Error("Unexpected external request in local test."); }));
@@ -66,7 +67,7 @@ describe("contact request and notification safety", () => {
   });
 
   afterEach(() => {
-    expect(fetch).toHaveBeenCalledTimes(expectedSiteverifyCalls);
+    expect(fetch).toHaveBeenCalledTimes(expectedFetchCalls);
     vi.useRealTimers();
     vi.unstubAllGlobals();
   });
@@ -103,7 +104,7 @@ describe("contact request and notification safety", () => {
   ])("uses the deployed default Turnstile hostname policy for %s", async (hostname, status) => {
     environment.TURNSTILE_SECRET = "local-test-turnstile-secret";
     environment.CONTACT_AUDIT_HMAC_KEY = "local-test-hmac-key-at-least-32-characters";
-    expectedSiteverifyCalls = 1;
+    expectedFetchCalls = 1;
     vi.mocked(fetch).mockImplementation(async (url) => {
       expect(url).toBe("https://challenges.cloudflare.com/turnstile/v0/siteverify");
       return Response.json({ success: true, action: "turnstile-spin-v2", hostname });
@@ -141,7 +142,7 @@ describe("contact request and notification safety", () => {
     environment.TURNSTILE_EXPECTED_HOSTNAMES = "arthurpisko.realtor,southjerseyreal.estate";
     environment.TURNSTILE_SECRET = "local-test-secret";
     environment.CONTACT_AUDIT_HMAC_KEY = "local-test-hmac-key-at-least-32-characters";
-    expectedSiteverifyCalls = 1;
+    expectedFetchCalls = 1;
     vi.mocked(fetch).mockResolvedValue(Response.json({ success: true, action: "turnstile-spin-v2", hostname: verifiedHost }));
     rpc.mockResolvedValue({ data: { accepted: true, created: true, inquiryId, notificationStatus: "sent" }, error: null });
     const response = await handleRequest(new Request("https://example.invalid/contact-submit", {
@@ -151,6 +152,179 @@ describe("contact request and notification safety", () => {
     expect(response.status).toBe(status);
     if (status === 201) expect(rpc).toHaveBeenCalledWith("begin_contact_inquiry_from_site", expect.objectContaining({ p_source_origin: `https://${host}` }));
     else expect(rpc).not.toHaveBeenCalled();
+  });
+
+  const brevoDoiEndpoint = "https://api.brevo.com/v3/contacts/doubleOptinConfirmation";
+
+  function newsletterInquiry(
+    input: Record<string, unknown> = {},
+    origin = "https://southjerseyreal.estate",
+    verified = true,
+  ) {
+    Object.assign(environment, {
+      CONTACT_AUDIT_HMAC_KEY: "local-test-contact-hmac-key-at-least-32-characters",
+      NEWSLETTER_AUDIT_HMAC_KEY: "local-test-newsletter-hmac-key-at-least-32-characters",
+      TURNSTILE_SECRET: "local-test-turnstile-secret",
+      BREVO_NEWSLETTER_LIST_ID: "42",
+      BREVO_DOI_TEMPLATE_ID: "73",
+      BREVO_DOI_REDIRECT_URL: "https://southjerseyreal.estate/newsletter?confirmed=1",
+    });
+    expectedFetchCalls = 1;
+    vi.mocked(fetch).mockImplementationOnce(async (url) => {
+      expect(url).toBe("https://challenges.cloudflare.com/turnstile/v0/siteverify");
+      return Response.json({ success: verified, action: "turnstile-spin-v2", hostname: new URL(origin).hostname });
+    });
+
+    return new Request("https://example.invalid/contact-submit", {
+      method: "POST",
+      headers: { origin, "content-type": "application/json" },
+      body: JSON.stringify({
+        requestId: inquiryId,
+        source: "contact_page",
+        name: "Local test visitor",
+        email: "Visitor@example.com",
+        phone: "856-555-0100",
+        interest: "Buying",
+        message: "Local inquiry opt-in regression test",
+        sourcePath: "/contact",
+        turnstileToken: "local-test-token",
+        ...input,
+      }),
+    });
+  }
+
+  function mockAcceptedInquiry(created = true) {
+    rpc.mockResolvedValueOnce({
+      data: { accepted: true, created, inquiryId, notificationStatus: "sent" },
+      error: null,
+    });
+  }
+
+  it("requests the existing Brevo confirmation with only the opted-in inquiry email", async () => {
+    const request = newsletterInquiry({ newsletterOptIn: true });
+    mockAcceptedInquiry();
+    rpc.mockResolvedValue({ data: true, error: null });
+    expectedFetchCalls = 2;
+    vi.mocked(fetch).mockImplementationOnce(async (url, init) => {
+      expect(url).toBe(brevoDoiEndpoint);
+      expect(init?.method).toBe("POST");
+      expect(new Headers(init?.headers).get("api-key")).toBe(configuration.BREVO_API_KEY);
+      expect(JSON.parse(String(init?.body))).toEqual({
+        email: "visitor@example.com",
+        includeListIds: [42],
+        redirectionUrl: "https://southjerseyreal.estate/newsletter?confirmed=1",
+        templateId: 73,
+      });
+      return new Response(null, { status: 201 });
+    });
+
+    const response = await handleRequest(request);
+
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({ ok: true, notificationState: "sent", newsletterConfirmation: "requested" });
+    expect(rpc.mock.calls.map(([name]) => name)).toEqual([
+      "begin_contact_inquiry_from_site",
+      "begin_newsletter_signup_request",
+      "complete_newsletter_signup_request",
+    ]);
+    const [, claim] = rpc.mock.calls[1];
+    expect(claim.p_source).toBe("contact_page");
+    const newsletterHash = createHmac("sha256", environment.NEWSLETTER_AUDIT_HMAC_KEY)
+      .update("visitor@example.com")
+      .digest("hex");
+    expect(claim.p_email_hash).toBe(newsletterHash);
+    expect(claim.p_email_hash).not.toBe(rpc.mock.calls[0][1].p_email_hash);
+    expect(rpc.mock.calls[2][1]).toMatchObject({
+      p_email_hash: claim.p_email_hash,
+      p_attempt_id: claim.p_attempt_id,
+      p_provider_status: "confirmation_requested",
+    });
+  });
+
+  it.each([undefined, false, "true"])("skips the newsletter confirmation for opt-in %j", async (newsletterOptIn) => {
+    const request = newsletterInquiry({ newsletterOptIn });
+    mockAcceptedInquiry();
+
+    const response = await handleRequest(request);
+
+    expect(response.status).toBe(201);
+    expect(await response.json()).not.toHaveProperty("newsletterConfirmation");
+    expect(rpc.mock.calls.map(([name]) => name)).toEqual(["begin_contact_inquiry_from_site"]);
+  });
+
+  it("keeps the explicitly allowed personal-site inquiry separate from the newsletter", async () => {
+    const origin = "https://arthurpisko.realtor";
+    environment.CONTACT_ALLOWED_ORIGINS = origin;
+    environment.TURNSTILE_EXPECTED_HOSTNAMES = new URL(origin).hostname;
+    const request = newsletterInquiry({ newsletterOptIn: true }, origin);
+    mockAcceptedInquiry();
+
+    const response = await handleRequest(request);
+
+    expect(response.status).toBe(201);
+    expect(await response.json()).not.toHaveProperty("newsletterConfirmation");
+    expect(rpc.mock.calls.map(([name]) => name)).toEqual(["begin_contact_inquiry_from_site"]);
+  });
+
+  it("does not send a confirmation when the inquiry request is replayed", async () => {
+    const request = newsletterInquiry({ newsletterOptIn: true, email: "different@example.com" });
+    mockAcceptedInquiry(false);
+
+    const response = await handleRequest(request);
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ ok: true, newsletterConfirmation: "not_confirmed" });
+    expect(rpc.mock.calls.map(([name]) => name)).toEqual(["begin_contact_inquiry_from_site"]);
+  });
+
+  it("keeps the inquiry successful when Brevo rejects newsletter confirmation", async () => {
+    const request = newsletterInquiry({ newsletterOptIn: true });
+    mockAcceptedInquiry();
+    rpc.mockResolvedValue({ data: true, error: null });
+    expectedFetchCalls = 2;
+    vi.mocked(fetch).mockImplementationOnce(async (url) => {
+      expect(url).toBe(brevoDoiEndpoint);
+      return Response.json({ code: "service_unavailable" }, { status: 503 });
+    });
+
+    const response = await handleRequest(request);
+
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({ ok: true, notificationState: "sent", newsletterConfirmation: "not_confirmed" });
+    expect(rpc).toHaveBeenCalledWith("complete_newsletter_signup_request", expect.objectContaining({
+      p_provider_status: "provider_error",
+      p_provider_code: "service_unavailable",
+    }));
+  });
+
+  it("skips sending while the same email is in the newsletter audit cooldown", async () => {
+    const request = newsletterInquiry({ newsletterOptIn: true });
+    mockAcceptedInquiry();
+    rpc.mockResolvedValueOnce({ data: false, error: null });
+
+    const response = await handleRequest(request);
+
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({ ok: true, newsletterConfirmation: "not_confirmed" });
+    expect(rpc.mock.calls.map(([name]) => name)).toEqual([
+      "begin_contact_inquiry_from_site",
+      "begin_newsletter_signup_request",
+    ]);
+  });
+
+  it("skips the newsletter confirmation when Turnstile rejects the inquiry", async () => {
+    const request = newsletterInquiry({ newsletterOptIn: true }, undefined, false);
+
+    expect((await handleRequest(request)).status).toBe(403);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("skips the newsletter confirmation when the inquiry is rate limited", async () => {
+    const request = newsletterInquiry({ newsletterOptIn: true });
+    rpc.mockResolvedValueOnce({ data: { accepted: false, reason: "rate_limited" }, error: null });
+
+    expect((await handleRequest(request)).status).toBe(429);
+    expect(rpc.mock.calls.map(([name]) => name)).toEqual(["begin_contact_inquiry_from_site"]);
   });
 
   async function process(work: ContactNotificationWork) {

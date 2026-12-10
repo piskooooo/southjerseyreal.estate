@@ -20,6 +20,11 @@ export type ResourcePage = {
   };
 };
 
+export const legacyInquiryNewsletterAnswer =
+  "No. The contact form only authorizes a response to your inquiry. Newsletter signup is separate and includes an email confirmation.";
+export const inquiryNewsletterAnswer =
+  "Newsletter signup is optional. Select the newsletter checkbox on the contact form, then confirm by email to subscribe.";
+
 export const resourcePages: Record<string, ResourcePage> = {
   "/faq": {
     title: "Frequently Asked Questions",
@@ -75,7 +80,7 @@ export const resourcePages: Record<string, ResourcePage> = {
           { tag: "H3", text: "Does a contact inquiry subscribe me to email marketing?" },
           {
             tag: "P",
-            text: "No. The contact form only authorizes a response to your inquiry. Newsletter signup is separate and includes an email confirmation.",
+            text: inquiryNewsletterAnswer,
           },
           { tag: "H3", text: "Can I unsubscribe?" },
           {

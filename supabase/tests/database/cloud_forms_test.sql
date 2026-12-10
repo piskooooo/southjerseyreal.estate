@@ -2,7 +2,7 @@ begin;
 
 set local statement_timeout = '20s';
 
-select plan(43);
+select plan(49);
 
 create temporary table cloud_forms_test_state (
   key text primary key,
@@ -399,6 +399,23 @@ select is(
 );
 
 select is(
+  (select consent_version from private.newsletter_signup_requests where email_hash = repeat('c', 64)),
+  'newsletter_page_v1',
+  'standalone signup records its existing consent version'
+);
+
+select throws_ok(
+  $$select public.begin_newsletter_signup_request(
+    repeat('f', 64),
+    'unknown_source',
+    '30000000-0000-4000-8000-000000000004'
+  )$$,
+  '22023',
+  'A valid newsletter request is required.',
+  'the newsletter ledger rejects an unknown signup source'
+);
+
+select is(
   public.begin_newsletter_signup_request(
     repeat('c', 64),
     'newsletter_page',
@@ -430,6 +447,16 @@ select is(
   'the current newsletter attempt records the provider result'
 );
 
+select is(
+  public.begin_newsletter_signup_request(
+    repeat('c', 64),
+    'contact_page',
+    '30000000-0000-4000-8000-000000000005'
+  ),
+  false,
+  'the same email stays in cooldown when signup moves from the newsletter page to an inquiry'
+);
+
 update private.newsletter_signup_requests
 set last_requested_at = clock_timestamp() - interval '11 minutes'
 where email_hash = repeat('c', 64);
@@ -437,11 +464,11 @@ where email_hash = repeat('c', 64);
 select is(
   public.begin_newsletter_signup_request(
     repeat('c', 64),
-    'newsletter_page',
+    'contact_page',
     '30000000-0000-4000-8000-000000000003'
   ),
   true,
-  'a newsletter signup can be retried after the confirmation cooldown'
+  'inquiry signup can claim a new request after the standalone signup cooldown'
 );
 
 select is(
@@ -460,12 +487,40 @@ select ok(
     select 1
     from private.newsletter_signup_requests
     where email_hash = repeat('c', 64)
+      and source = 'contact_page'
+      and consent_version = 'contact_page_newsletter_v1'
       and provider_status = 'provider_error'
       and request_count = 2
       and last_attempt_id = '30000000-0000-4000-8000-000000000003'
       and last_provider_code = 'request_failed'
   ),
-  'the newsletter ledger keeps the expected retry state without raw email data'
+  'the newsletter ledger records inquiry consent and the expected retry state without raw email data'
+);
+
+select is(
+  public.begin_newsletter_signup_request(
+    repeat('f', 64),
+    'contact_page',
+    '30000000-0000-4000-8000-000000000006'
+  ),
+  true,
+  'a first newsletter signup can come from an inquiry'
+);
+
+select is(
+  (select consent_version from private.newsletter_signup_requests where email_hash = repeat('f', 64)),
+  'contact_page_newsletter_v1',
+  'a first inquiry signup records the inquiry checkbox consent version'
+);
+
+select is(
+  public.begin_newsletter_signup_request(
+    repeat('f', 64),
+    'newsletter_page',
+    '30000000-0000-4000-8000-000000000007'
+  ),
+  false,
+  'an in-progress inquiry signup suppresses a standalone request for the same email'
 );
 
 update private.contact_inquiries

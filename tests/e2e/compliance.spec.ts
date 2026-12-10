@@ -416,6 +416,13 @@ test("contact and newsletter forms show the required consent and legal links", a
   await expect(contactForm.locator(".form-consent")).toContainText("not consent to receive automated or prerecorded marketing calls or texts");
   await expect(contactForm.locator('a[href="/privacy-policy"]')).toBeVisible();
   await expect(contactForm.locator('a[href="/terms-of-service"]')).toBeVisible();
+  const inquiryOptIn = contactForm.getByRole("checkbox", { name: /also send me the weekly south jersey real estate newsletter/i });
+  await expect(inquiryOptIn).not.toBeChecked();
+  await expect(inquiryOptIn).not.toHaveAttribute("required", "");
+  await inquiryOptIn.press("Space");
+  await expect(inquiryOptIn).toBeChecked();
+  await inquiryOptIn.press("Space");
+  await expect(inquiryOptIn).not.toBeChecked();
 
   await page.goto("/newsletter", { waitUntil: "domcontentloaded" });
   const newsletterForm = page.locator("form.newsletter-form");

@@ -19,6 +19,7 @@ type FunctionResponse = {
   code?: string;
   message?: string;
   notificationState?: string;
+  newsletterConfirmation?: "requested" | "not_confirmed";
 };
 
 export class CloudFormError extends Error {
@@ -72,6 +73,7 @@ export async function submitContactInquiry(input: {
   interest: FormDataEntryValue | null;
   message: FormDataEntryValue | null;
   company: FormDataEntryValue | null;
+  newsletterOptIn: boolean;
   turnstileToken: string;
   sourcePath: string;
 }) {
@@ -84,6 +86,7 @@ export async function submitContactInquiry(input: {
     interest: String(input.interest || ""),
     message: String(input.message || ""),
     company: String(input.company || ""),
+    newsletterOptIn: input.newsletterOptIn,
     turnstileToken: input.turnstileToken,
     sourcePath: input.sourcePath,
     source: "contact_page",
@@ -92,6 +95,7 @@ export async function submitContactInquiry(input: {
   return {
     message: result.message || "Thanks. Your message has been received.",
     notificationState: result.notificationState || "pending",
+    newsletterConfirmation: result.newsletterConfirmation,
   };
 }
 

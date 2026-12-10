@@ -1673,6 +1673,11 @@ p a:focus-visible {
   line-height: 1.55;
 }
 
+.contact-form .inquiry-newsletter-checkbox {
+  align-items: center;
+  min-block-size: 3rem;
+}
+
 .turnstile-challenge {
   display: grid;
   min-width: 0;

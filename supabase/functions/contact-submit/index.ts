@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.110.6";
+import { requestNewsletterConfirmation } from "../_shared/newsletter-confirmation.ts";
 import { BrevoTransactionalClient, BrevoTransactionalError } from "./brevo.ts";
 import {
   type ContactNotificationWork,
@@ -352,6 +353,25 @@ async function processScheduledRequest(request: Request): Promise<Response> {
   return jsonResponse(null, { ok: true, ...outcomes });
 }
 
+async function requestInquiryNewsletterConfirmation(
+  admin: ReturnType<typeof createAdminClient>,
+  acceptance: InquiryAcceptance,
+  email: string,
+): Promise<"requested" | "not_confirmed"> {
+  // A replay of an inquiry ID does not attest to consent in its new payload.
+  if (acceptance.created !== true) return "not_confirmed";
+
+  try {
+    const result = await requestNewsletterConfirmation(admin, email, "contact_page");
+    return result === "confirmation_requested" ? "requested" : "not_confirmed";
+  } catch {
+    console.error("Inquiry newsletter confirmation could not run", {
+      inquiryId: acceptance.inquiryId,
+    });
+    return "not_confirmed";
+  }
+}
+
 Deno.serve(async (request) => {
   const origin = request.headers.get("origin");
   const allowedOrigins = commaSeparatedEnv(
@@ -467,6 +487,16 @@ Deno.serve(async (request) => {
       throw new Error("The inquiry ID was not returned.");
     }
 
+    // Custom contact origins can include another site with its own form.
+    const newsletterRequest = validation.value.newsletterOptIn &&
+        DEFAULT_ALLOWED_ORIGINS.includes(allowedOrigin)
+      ? requestInquiryNewsletterConfirmation(
+        admin,
+        acceptance,
+        validation.value.email,
+      )
+      : undefined;
+
     let notificationState = acceptance.notificationStatus || "pending";
     try {
       if (notificationState !== "sent") {
@@ -490,6 +520,7 @@ Deno.serve(async (request) => {
       ok: true,
       message: SUCCESS_MESSAGE,
       notificationState,
+      newsletterConfirmation: await newsletterRequest,
     }, acceptance.created === false ? 200 : 201);
   } catch (error) {
     if (error instanceof ConfigurationError) {

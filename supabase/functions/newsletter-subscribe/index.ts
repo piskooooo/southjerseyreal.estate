@@ -1,13 +1,16 @@
 import { createClient } from "npm:@supabase/supabase-js@2.110.6";
 import {
+  NewsletterConfigurationError as ConfigurationError,
+  newsletterEnv as env,
+  requestNewsletterConfirmation,
+} from "../_shared/newsletter-confirmation.ts";
+import {
   MAX_NEWSLETTER_REQUEST_BYTES,
   NEWSLETTER_TURNSTILE_ACTION,
   type NewsletterRequestBody,
   validateNewsletterRequest,
 } from "./validation.ts";
 
-const BREVO_DOI_ENDPOINT =
-  "https://api.brevo.com/v3/contacts/doubleOptinConfirmation";
 const TURNSTILE_SITEVERIFY_ENDPOINT =
   "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const SUCCESS_MESSAGE = "Check your email to confirm your subscription.";
@@ -32,27 +35,6 @@ type TurnstileResult = {
   hostname?: string;
   "error-codes"?: string[];
 };
-
-type BrevoError = {
-  code?: string;
-  message?: string;
-};
-
-class ConfigurationError extends Error {}
-
-function env(name: string): string {
-  const value = Deno.env.get(name)?.trim();
-  if (!value) throw new ConfigurationError(`Missing ${name}.`);
-  return value;
-}
-
-function positiveIntegerEnv(name: string): number {
-  const value = Number(env(name));
-  if (!Number.isSafeInteger(value) || value <= 0) {
-    throw new ConfigurationError(`${name} must be a positive integer.`);
-  }
-  return value;
-}
 
 function commaSeparatedEnv(name: string, fallback: string[]): Set<string> {
   const configured = Deno.env.get(name)?.split(",") ?? fallback;
@@ -176,101 +158,6 @@ async function verifyTurnstile(
   return Boolean(result.hostname && expectedHostnames.has(result.hostname));
 }
 
-async function emailHash(email: string): Promise<string> {
-  const auditKey = env("NEWSLETTER_AUDIT_HMAC_KEY");
-  if (auditKey.length < 32) {
-    throw new ConfigurationError(
-      "NEWSLETTER_AUDIT_HMAC_KEY must be at least 32 characters.",
-    );
-  }
-  const key = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(auditKey),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const digest = await crypto.subtle.sign(
-    "HMAC",
-    key,
-    new TextEncoder().encode(email),
-  );
-  return [...new Uint8Array(digest)]
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
-}
-
-async function requestBrevoDoubleOptIn(
-  email: string,
-  attributes: Record<string, string>,
-): Promise<{ accepted: boolean; duplicate: boolean; code: string | null }> {
-  const redirectUrl = env("BREVO_DOI_REDIRECT_URL");
-  try {
-    const parsedRedirect = new URL(redirectUrl);
-    if (parsedRedirect.protocol !== "https:") throw new Error();
-  } catch {
-    throw new ConfigurationError(
-      "BREVO_DOI_REDIRECT_URL must be a valid HTTPS URL.",
-    );
-  }
-
-  const response = await fetch(BREVO_DOI_ENDPOINT, {
-    method: "POST",
-    headers: {
-      Accept: "application/json",
-      "api-key": env("BREVO_API_KEY"),
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      email,
-      includeListIds: [positiveIntegerEnv("BREVO_NEWSLETTER_LIST_ID")],
-      redirectionUrl: redirectUrl,
-      templateId: positiveIntegerEnv("BREVO_DOI_TEMPLATE_ID"),
-      ...(Object.keys(attributes).length ? { attributes } : {}),
-    }),
-    signal: AbortSignal.timeout(10_000),
-  });
-
-  if (response.ok) return { accepted: true, duplicate: false, code: null };
-
-  let error: BrevoError = {};
-  try {
-    error = await response.json() as BrevoError;
-  } catch {
-    // The bounded HTTP status is enough for the internal audit record.
-  }
-  const code = typeof error.code === "string"
-    ? error.code.slice(0, 100)
-    : `http_${response.status}`;
-  const duplicate = code === "duplicate_parameter" ||
-    code === "duplicate_request";
-  return { accepted: false, duplicate, code };
-}
-
-async function updateAuditStatus(
-  admin: ReturnType<typeof createAdminClient>,
-  hashedEmail: string,
-  attemptId: string,
-  providerStatus:
-    | "confirmation_requested"
-    | "already_registered"
-    | "provider_error",
-  providerCode: string | null,
-): Promise<void> {
-  const { data, error } = await admin.rpc(
-    "complete_newsletter_signup_request",
-    {
-      p_email_hash: hashedEmail,
-      p_attempt_id: attemptId,
-      p_provider_status: providerStatus,
-      p_provider_code: providerCode,
-    },
-  );
-  if (error || data !== true) {
-    throw new Error("The newsletter audit status could not be updated.");
-  }
-}
-
 Deno.serve(async (request) => {
   const requestOrigin = request.headers.get("origin");
   const allowedOrigins = commaSeparatedEnv(
@@ -351,86 +238,21 @@ Deno.serve(async (request) => {
       }, 403);
     }
 
-    const admin = createAdminClient();
-    const attemptId = crypto.randomUUID();
-    const hashedEmail = await emailHash(signup.email);
-    const { data: shouldRequestConfirmation, error: auditError } = await admin
-      .rpc(
-        "begin_newsletter_signup_request",
-        {
-          p_email_hash: hashedEmail,
-          p_source: signup.source,
-          p_attempt_id: attemptId,
-        },
-      );
-    if (auditError) throw auditError;
-
-    if (shouldRequestConfirmation !== true) {
-      return jsonResponse(allowedOrigin, {
-        ok: true,
-        message: SUCCESS_MESSAGE,
-      });
-    }
-
     const attributes: Record<string, string> = {};
     if (signup.name) attributes.FIRSTNAME = signup.name;
     if (signup.county) attributes.SJ_COUNTY = signup.county;
     if (signup.interest) attributes.SJ_INTEREST = signup.interest;
 
-    let brevo: Awaited<ReturnType<typeof requestBrevoDoubleOptIn>>;
-    try {
-      brevo = await requestBrevoDoubleOptIn(signup.email, attributes);
-    } catch (providerError) {
-      try {
-        await updateAuditStatus(
-          admin,
-          hashedEmail,
-          attemptId,
-          "provider_error",
-          "request_failed",
-        );
-      } catch (auditUpdateError) {
-        console.error("Newsletter failure status could not be saved", {
-          attemptId,
-          message: auditUpdateError instanceof Error
-            ? auditUpdateError.message
-            : "Unknown error",
-        });
-      }
-      throw providerError;
+    const result = await requestNewsletterConfirmation(
+      createAdminClient(),
+      signup.email,
+      signup.source,
+      attributes,
+    );
+    if (result !== "provider_error") {
+      return jsonResponse(allowedOrigin, { ok: true, message: SUCCESS_MESSAGE });
     }
 
-    const providerStatus = brevo.accepted
-      ? "confirmation_requested"
-      : brevo.duplicate
-      ? "already_registered"
-      : "provider_error";
-
-    try {
-      await updateAuditStatus(
-        admin,
-        hashedEmail,
-        attemptId,
-        providerStatus,
-        brevo.code,
-      );
-    } catch (auditUpdateError) {
-      console.error("Newsletter completion status could not be saved", {
-        attemptId,
-        message: auditUpdateError instanceof Error
-          ? auditUpdateError.message
-          : "Unknown error",
-      });
-    }
-
-    if (brevo.accepted || brevo.duplicate) {
-      return jsonResponse(allowedOrigin, {
-        ok: true,
-        message: SUCCESS_MESSAGE,
-      });
-    }
-
-    console.error("Brevo DOI request failed", { attemptId, code: brevo.code });
     return jsonResponse(allowedOrigin, {
       ok: false,
       code: "provider_unavailable",

@@ -1378,6 +1378,7 @@ export function ContactPage({ page, navigate }: PageProps) {
             const form = event.currentTarget;
             const formData = new FormData(form);
             const interest = String(formData.get("interest") || "unknown");
+            const newsletterOptIn = formData.get("newsletterOptIn") === "on";
             const inquiry = {
               firstName: formData.get("firstName"),
               lastName: formData.get("lastName"),
@@ -1403,6 +1404,7 @@ export function ContactPage({ page, navigate }: PageProps) {
             try {
               const result = await submitContactInquiry({
                 ...inquiry,
+                newsletterOptIn,
                 requestId: attempt.requestId,
                 turnstileToken,
                 sourcePath: attempt.sourcePath,
@@ -1412,7 +1414,12 @@ export function ContactPage({ page, navigate }: PageProps) {
               form.reset();
               contactAttempt.current = null;
               setSubmitState("success");
-              setSubmitMessage(result.message);
+              const newsletterMessage = result.newsletterConfirmation === "requested"
+                ? " Check your email to confirm your newsletter signup."
+                : newsletterOptIn
+                  ? " If you don’t receive a confirmation email, you can sign up on the Newsletter page."
+                  : "";
+              setSubmitMessage(result.message + newsletterMessage);
             } catch (error) {
               setSubmitState("error");
               setSubmitMessage(contactErrorMessage(error));
@@ -1481,6 +1488,11 @@ export function ContactPage({ page, navigate }: PageProps) {
           )}
 
           <ContactConsent navigate={navigate} />
+
+          <label className="newsletter-consent-checkbox inquiry-newsletter-checkbox">
+            <input name="newsletterOptIn" type="checkbox" disabled={isSubmitting} />
+            <span>Also send me the weekly South Jersey Real Estate newsletter.</span>
+          </label>
 
           <button
             className="button"

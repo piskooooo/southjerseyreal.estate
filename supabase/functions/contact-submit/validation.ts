@@ -18,6 +18,7 @@ export type ContactRequestBody = {
   phone?: unknown;
   interest?: unknown;
   message?: unknown;
+  newsletterOptIn?: unknown;
   sourcePath?: unknown;
   source?: unknown;
   company?: unknown;
@@ -32,6 +33,7 @@ export type ValidContactRequest = {
   phone: string;
   interest: string;
   message: string;
+  newsletterOptIn: boolean;
   sourcePath: string;
   turnstileToken: string;
 };
@@ -138,6 +140,7 @@ export function validateContactRequest(
       phone,
       interest,
       message,
+      newsletterOptIn: body.newsletterOptIn === true,
       sourcePath,
       turnstileToken: body.turnstileToken.trim(),
     },

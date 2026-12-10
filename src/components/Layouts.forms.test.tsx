@@ -112,14 +112,37 @@ describe("public cloud forms", () => {
   });
 
   it.each([
-    ["Buy a home", "I would like help finding a home."],
-    ["Property or real estate question", "I have a question about researching a property."],
-  ])("renders required contact controls and submits a complete %s inquiry", async (interest, inquiryMessage) => {
+    {
+      interest: "Buy a home",
+      inquiryMessage: "I would like help finding a home.",
+      newsletterConfirmation: undefined,
+      newsletterMessage: "",
+    },
+    {
+      interest: "Property or real estate question",
+      inquiryMessage: "I have a question about researching a property.",
+      newsletterConfirmation: undefined,
+      newsletterMessage: "",
+    },
+    {
+      interest: "Buy a home",
+      inquiryMessage: "I would like help finding a home.",
+      newsletterConfirmation: "requested",
+      newsletterMessage: "Check your email to confirm your newsletter signup.",
+    },
+    {
+      interest: "Buy a home",
+      inquiryMessage: "I would like help finding a home.",
+      newsletterConfirmation: "not_confirmed",
+      newsletterMessage: "If you don’t receive a confirmation email, you can sign up on the Newsletter page.",
+    },
+  ])("submits a $interest inquiry with newsletter outcome $newsletterConfirmation", async ({ interest, inquiryMessage, newsletterConfirmation, newsletterMessage }) => {
     const user = userEvent.setup();
     vi.mocked(fetch).mockResolvedValue(jsonResponse({
       ok: true,
       message: "Thanks. Your message has been received.",
       notificationState: "sent",
+      newsletterConfirmation,
     }, 201));
 
     render(<ContactPage page={contactPage} navigate={vi.fn()} />);
@@ -129,12 +152,15 @@ describe("public cloud forms", () => {
     const email = screen.getByRole("textbox", { name: /Email/ });
     const phone = screen.getByRole("textbox", { name: /Phone/ });
     const message = screen.getByRole("textbox", { name: /Message/ });
+    const newsletter = screen.getByRole("checkbox", { name: /also send me the weekly south jersey real estate newsletter/i });
     const submit = screen.getByRole("button", { name: "Send Message" });
 
     for (const control of [firstName, lastName, email, phone, message]) {
       expect(control).toBeRequired();
     }
-    expect(screen.getByText(/does not subscribe you to newsletters/)).toBeVisible();
+    expect(newsletter).not.toBeRequired();
+    expect(newsletter).not.toBeChecked();
+    expect(screen.getByText(/newsletter signup is optional and requires email confirmation/i)).toBeVisible();
     expect(submit).toBeDisabled();
 
     await user.type(firstName, "Test");
@@ -146,22 +172,28 @@ describe("public cloud forms", () => {
       interest,
     );
     await user.type(message, inquiryMessage);
+    if (newsletterConfirmation) await user.click(newsletter);
     await completeTurnstile("contact-test-token");
     expect(submit).toBeEnabled();
 
     await user.click(submit);
-    expect(await screen.findByText("Thanks. Your message has been received.")).toBeVisible();
+    const expectedMessage = ["Thanks. Your message has been received.", newsletterMessage].filter(Boolean).join(" ");
+    expect(await screen.findByText(expectedMessage)).toHaveAttribute("role", "status");
 
-    const [, init] = vi.mocked(fetch).mock.calls[0];
+    expect(fetch).toHaveBeenCalledOnce();
+    const [endpoint, init] = vi.mocked(fetch).mock.calls[0];
+    expect(endpoint).toEqual(expect.stringMatching(/\/functions\/v1\/contact-submit$/));
     expect(JSON.parse(String(init?.body))).toMatchObject({
       name: "Test Visitor",
       email: "visitor@example.com",
       phone: "856-555-0100",
       interest,
       message: inquiryMessage,
+      newsletterOptIn: Boolean(newsletterConfirmation),
       source: "contact_page",
       turnstileToken: "contact-test-token",
     });
+    expect(newsletter).not.toBeChecked();
     expect(submit).toBeDisabled();
     expect(fakeTurnstile.reset).toHaveBeenCalled();
   });
@@ -203,17 +235,21 @@ describe("public cloud forms", () => {
     await user.type(message, "Original inquiry.");
     const submit = screen.getByRole("button", { name: "Send Message" });
     for (let attempt = 0; attempt < 2; attempt += 1) {
+      if (attempt === 1) {
+        await user.click(screen.getByRole("checkbox", { name: /also send me the weekly south jersey real estate newsletter/i }));
+      }
       await completeTurnstile(`token-${attempt}`);
       await user.click(submit);
       await waitFor(() => expect(message).toBeEnabled());
     }
     expect(requests[1].requestId).toBe(requests[0].requestId);
+    expect(requests.map((request) => request.newsletterOptIn)).toEqual([false, true]);
     expect(received.size).toBe(1);
     await user.clear(message);
     await user.type(message, "Revised inquiry with another question.");
     await completeTurnstile("token-2");
     await user.click(submit);
-    expect(await screen.findByText("Inquiry received.")).toBeVisible();
+    expect(await screen.findByText(/^Inquiry received\./)).toBeVisible();
     expect(requests[2].requestId).not.toBe(requests[0].requestId);
     expect([...received.values()].map((body) => body.message)).toEqual([
       "Original inquiry.", "Revised inquiry with another question.",

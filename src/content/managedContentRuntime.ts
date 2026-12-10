@@ -7,7 +7,7 @@ import {
   socialLinks,
 } from "./navigation";
 import { pageOverrides } from "./pageOverrides";
-import { resourcePages, type ResourcePage } from "./resourcePages";
+import { inquiryNewsletterAnswer, legacyInquiryNewsletterAnswer, resourcePages, type ResourcePage } from "./resourcePages";
 import { defaultImage, normalizeRoutePath, seoEntries, siteUrl } from "./seo";
 import {
   insightArticles,
@@ -541,6 +541,12 @@ export function createManagedContentRuntime(countyContent?: CountySiteContent) {
     const normalized = normalizeAgainstSeed(value, seed) as ManagedContent;
     if (pageKey !== SITEWIDE_CONTENT_KEY) {
       (normalized as ManagedPageDocument).page.path = pageKey;
+    }
+    if (pageKey === "/faq") {
+      const answer = (normalized as ManagedPageDocument).resourcePage?.panels
+        .find((panel) => panel.id === "communications")?.blocks
+        .find((block) => block.tag === "P" && block.text === legacyInquiryNewsletterAnswer);
+      if (answer) answer.text = inquiryNewsletterAnswer;
     }
     if (pageKey === "/privacy-policy") {
       const document = normalized as ManagedPageDocument;

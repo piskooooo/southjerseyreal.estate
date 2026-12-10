@@ -12,6 +12,15 @@ only the seven South Jersey counties as service areas. There is no active
 current-site compliance remediation. Quarterly reviews and review of any future
 feature remain ongoing safeguards, not open launch blockers.
 
+## December 10 Inquiry Newsletter Opt-In
+
+Arthur approved adding a separate, optional checkbox to the Contact form on
+December 10, 2026. It starts unchecked. The inquiry can be submitted either way.
+When selected, the existing Brevo email asks the visitor to confirm their
+subscription. The newsletter audit records the form source and consent version.
+The [project checklist](project-todo.md#owner-selected-december-10-inquiry-newsletter-opt-in--published)
+records the release and live test evidence.
+
 ## November 15 GCL Article Release
 
 The owner selected an evergreen guide to proposed Glassboro–Camden Line stops

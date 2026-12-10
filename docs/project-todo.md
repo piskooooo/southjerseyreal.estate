@@ -1,6 +1,6 @@
 # South Jersey Real Estate Project Checklist
 
-Last reviewed on December 10, 2026, after the municipal master-plan layout release.
+Last reviewed on December 10, 2026, after the inquiry newsletter opt-in release.
 
 **Roadmap status: Complete.** The selected roadmap closed on August 7, 2026.
 The owner separately selected the September 4 audit corrections below. Their
@@ -18,6 +18,18 @@ Use this file as the source of truth for project status and any future selected
 work on `southjerseyreal.estate`. Check an item only after completing its
 **Done when** test. Never place passwords, SMTP credentials, webhook URLs, lead
 data, or other secrets in this file.
+
+## Owner-selected December 10 Inquiry Newsletter Opt-In — Published
+
+Migration `20261210203000` and both v9 form functions were verified before
+Cloudflare Pages deployed commit `5315515aa4e4d1de00675dd5bcfdeaa52dded78b`
+at 3:49 p.m. ET. The release used zero GitHub Actions minutes.
+[Cloudflare production deployment](https://f6437b4f.southjerseyreal-estate.pages.dev).
+
+One labeled live Contact submission produced one inquiry notification and one
+newsletter confirmation email. The test ended at email receipt, before
+subscriber activation. The matching inquiry, rate-limit rows, and consent audit
+row were removed and verified absent. See the [form consent review](compliance-review-checklist.md#december-10-inquiry-newsletter-opt-in).
 
 ## Owner-selected December 10 Town Master Plans — Published
 

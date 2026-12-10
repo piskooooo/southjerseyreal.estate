@@ -4,6 +4,7 @@ import { newsletterSample } from "../content/auditContent";
 import { trackCommunityProfileOpen, trackFormSuccess, trackLinkClick } from "../analytics";
 import { shouldHandleInternalNavigation } from "../internalNavigation";
 import { getCommunityAnalyticsId } from "../content/communityAnalytics";
+import { communityMasterPlanLink } from "../content/communityMasterPlanLink";
 import { isActionSection, isTownSection, townSectionAnchor, townSectionKey } from "../content/countySections";
 import {
   areCloudFormsConfigured,
@@ -21,7 +22,7 @@ import type { InsightArticleContent, InsightIndexContent } from "../content/insi
 import { siteUrl } from "../content/seo";
 import type { ResourcePage } from "../content/resourcePages";
 import type { NewsletterContent } from "../content/siteEditor";
-import type { ContentBlock, ImageAsset, PageSection, SitePage } from "../content/types";
+import type { ContentBlock, CountyMasterPlans, ImageAsset, PageSection, SitePage } from "../content/types";
 import { Blocks } from "./Blocks";
 import { InsightContents } from "./InsightContents";
 import { GclMap } from "./GclMap";
@@ -107,6 +108,7 @@ function TownCard({
   className = "",
   expanded,
   index,
+  masterPlans,
   navigate,
   onToggle,
   section,
@@ -114,6 +116,7 @@ function TownCard({
   className?: string;
   expanded: boolean;
   index: number;
+  masterPlans?: CountyMasterPlans;
   navigate: (path: string) => void;
   onToggle: () => void;
   section: PageSection;
@@ -126,6 +129,12 @@ function TownCard({
   const visibleBlocks = [headingBlock, summaryBlock].filter(Boolean);
   const image = section.images[0];
   const title = headingBlock?.text || "community";
+  const masterPlan = communityMasterPlanLink(masterPlans, section.id, title);
+  const masterPlanLink = masterPlan ? (
+    <p className="town-card-master-plan">
+      <a href={masterPlan.href} aria-label={masterPlan.accessibleLabel}>{masterPlan.label}</a>
+    </p>
+  ) : null;
   const toggleCard = (event: MouseEvent<HTMLElement>) => {
     if (!hasDetails || isInteractiveTarget(event.target)) return;
     onToggle();
@@ -163,9 +172,10 @@ function TownCard({
             ) : null}
           </p>
         ) : null}
-        {hasDetails && (
+        {hasDetails ? (
           <>
             <div id={detailsId} className="town-card-details" hidden={!expanded}>
+              {masterPlanLink}
               <Blocks blocks={detailBlocks} navigate={navigate} headingLevel="compact" />
             </div>
             <button
@@ -182,7 +192,7 @@ function TownCard({
               {expanded ? "Collapse" : "Expand"}
             </button>
           </>
-        )}
+        ) : masterPlanLink}
       </div>
     </article>
   );
@@ -192,10 +202,12 @@ function TownGrid({
   sections,
   navigate,
   countyPath,
+  masterPlans,
 }: {
   sections: Array<{ section: PageSection; index: number }>;
   navigate: (path: string) => void;
   countyPath: string;
+  masterPlans?: CountyMasterPlans;
 }) {
   const townGrid = useRef<HTMLElement>(null);
   const toolbar = useRef<HTMLDivElement>(null);
@@ -393,6 +405,7 @@ function TownGrid({
                     expanded={expanded}
                     section={section}
                     index={index}
+                    masterPlans={masterPlans}
                     navigate={navigate}
                     onToggle={() => toggleCard(key, anchor)}
                   />
@@ -998,7 +1011,7 @@ export function HomePage({ page, navigate, theme = "dark" }: PageProps & { theme
   );
 }
 
-export function CountyPage({ page, navigate }: PageProps) {
+export function CountyPage({ page, navigate, masterPlans }: PageProps & { masterPlans?: CountyMasterPlans }) {
   const renderedSections: ReactNode[] = [];
   let townSections: Array<{ section: PageSection; index: number }> = [];
   let supportSections: PageSection[] = [];
@@ -1006,7 +1019,7 @@ export function CountyPage({ page, navigate }: PageProps) {
   const flushTownSections = () => {
     if (!townSections.length) return;
     renderedSections.push(
-      <TownGrid key={`${page.path}-town-grid-${townSections[0].section.id || townSections[0].index}`} countyPath={page.path} sections={townSections} navigate={navigate} />,
+      <TownGrid key={`${page.path}-town-grid-${townSections[0].section.id || townSections[0].index}`} countyPath={page.path} sections={townSections} navigate={navigate} masterPlans={masterPlans} />,
     );
     townSections = [];
   };

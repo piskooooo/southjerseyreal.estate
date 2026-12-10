@@ -149,6 +149,9 @@ section key as the interactive page. It uses the normalized published page
 document; it must not restore towns or overwrite edits from a separate seed
 list. The text fallback omits historical detail paragraphs, images, and inert
 expand/collapse controls. The interactive app replaces the fallback at startup.
+Where a verified master plan is available, both renderers link to it using the
+county path and existing town section ID. Interactive cards show the link in
+the expanded details, or directly on a summary-only card.
 
 Insights route HTML uses the existing directory and article components at build
 time. It includes every accepted guide card and the complete article headings,

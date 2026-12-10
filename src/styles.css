@@ -753,6 +753,11 @@ p a:focus-visible {
   scroll-margin-top: clamp(6.25rem, 9vw, 7.5rem);
 }
 
+.town-card-master-plan a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 .town-card {
   position: relative;
   display: grid;

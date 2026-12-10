@@ -19,6 +19,23 @@ work on `southjerseyreal.estate`. Check an item only after completing its
 **Done when** test. Never place passwords, SMTP credentials, webhook URLs, lead
 data, or other secrets in this file.
 
+## Owner-selected December 10 Town Master Plans
+
+Arthur selected links to available municipal master plans from the county town
+cards. Add dated links to complete adopted plans from public agencies.
+
+- [ ] Review the county-page preview and approve publication.
+- [ ] Verify the released links on all seven county pages after deployment.
+
+Update the source list in `src/content/communityMasterPlans.json` when a plan
+is superseded or a municipality moves its files. The county route and stable
+town section ID identify each link.
+
+Linwood links to a byte-identical Internet Archive copy of the city's PDF
+because the original HTTP link failed in Chrome. Eastampton remains open for
+an accessible official plan link after its municipal site returned a security
+interstitial.
+
 ## Owner-selected November 15 Navigation and Consent Usability — Published
 
 Arthur selected all four recommendations from the read-only Modern Web

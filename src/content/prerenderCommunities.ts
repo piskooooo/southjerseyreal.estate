@@ -1,7 +1,9 @@
 import { communityInformationNote } from "./compliance";
+import { communityMasterPlanLink } from "./communityMasterPlanLink";
+import masterPlans from "./communityMasterPlans.json";
 import { isTownSection, townSectionAnchor, townSectionKey } from "./countySections";
 import { cleanSourceHref } from "./sourceNotes";
-import type { ContentBlock, SitePage } from "./types";
+import type { CommunityMasterPlans, ContentBlock, SitePage } from "./types";
 
 const htmlEscape = (value: string) => value
   .replaceAll("&", "&amp;")
@@ -21,16 +23,19 @@ const renderSourceNote = (block: ContentBlock) => {
 // Keep this text readable without JavaScript; interactive cards replace it on startup.
 export const renderCountyCommunities = (page: SitePage) => {
   if (!page.path.endsWith("-county")) return "";
+  const countyPlans: CommunityMasterPlans = masterPlans;
   const towns = page.sections.flatMap((section, index) => isTownSection(section, index) ? [{ section, index }] : []);
   const profiles = towns.map(({ section, index }) => {
     const [heading, summary] = section.blocks;
     const headingTag = heading?.tag === "H2" ? "h2" : "h3";
     const sources = section.blocks.filter((block) => block.tag === "SOURCE");
+    const plan = communityMasterPlanLink(countyPlans[page.path], section.id, heading?.text || "Community");
     return `<article class="prerendered-community-profile" id="${htmlEscape(townSectionAnchor(section, index))}" data-town-card-key="${htmlEscape(townSectionKey(section, index))}">
         <div class="town-card-summary">
           <${headingTag}>${htmlEscape(heading?.text || "Community")}</${headingTag}>
           ${summary && summary.tag !== "SOURCE" ? `<p>${htmlEscape(summary.text)}</p>` : ""}
         </div>
+        ${plan ? `<p class="town-card-master-plan"><a href="${htmlEscape(plan.href)}" aria-label="${htmlEscape(plan.accessibleLabel)}">${htmlEscape(plan.label)}</a></p>` : ""}
         ${sources.map(renderSourceNote).join("\n        ")}
       </article>`;
   });

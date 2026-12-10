@@ -22,6 +22,7 @@ type CommunitySnapshot = {
   anchor: string;
   heading: string;
   summary: string;
+  masterPlan: { label: string; href: string } | null;
   sources: Array<{ title: string; href: string; accessed: string }>;
 };
 
@@ -29,11 +30,13 @@ async function communitySnapshots(profiles: Locator): Promise<CommunitySnapshot[
   return profiles.evaluateAll((articles) => articles.map((article) => {
     const text = (value: string | null | undefined) => (value || "").replace(/\s+/g, " ").trim();
     const summary = article.querySelector(".town-card-summary");
+    const masterPlan = article.querySelector(".town-card-master-plan a");
     return {
       key: article.getAttribute("data-town-card-key") || "",
       anchor: article.id,
       heading: text(summary?.querySelector("h1, h2, h3, h4")?.textContent),
       summary: text(summary?.querySelector("p")?.textContent),
+      masterPlan: masterPlan ? { label: text(masterPlan.textContent), href: masterPlan.getAttribute("href") || "" } : null,
       sources: Array.from(article.querySelectorAll(".content-source-note"), (note) => ({
         title: text(note.querySelector("a")?.textContent),
         href: note.querySelector("a")?.getAttribute("href") || "",
@@ -80,6 +83,12 @@ test.describe("initial county community profiles", () => {
         const initial = await communitySnapshots(initialProfiles);
         expect(initial.map((profile) => profile.key).sort()).toEqual(expectedKeys.sort());
         expect(initial.every((profile) => profile.anchor && profile.heading && profile.summary)).toBe(true);
+        const plans = initial.flatMap(({ masterPlan }) => masterPlan ? [masterPlan] : []);
+        expect(plans.length).toBeGreaterThan(0);
+        expect(plans.every((plan) => {
+          const url = new URL(plan.href);
+          return Boolean(plan.label) && url.protocol === "https:" && !url.username && !url.password;
+        })).toBe(true);
         expect(initial.every((profile) => profile.sources.length > 0)).toBe(true);
         expect(initial.flatMap((profile) => profile.sources).every((source) => {
           const url = new URL(source.href);

@@ -108,6 +108,7 @@ export default function App() {
       return {
         sitewide: current.sitewide,
         pages: new Map([...prepared.pages, ...current.pages]),
+        communityMasterPlans: prepared.communityMasterPlans,
       };
     });
     setPath(nextPath);
@@ -353,7 +354,9 @@ export default function App() {
     );
     if (current.comparisonGuide) return <ComparisonGuidePage page={currentPage} guide={current.comparisonGuide} navigate={navigate} />;
     if (current.resourcePage) return <ResourceAccordionPage page={currentPage} resource={current.resourcePage} navigate={navigate} />;
-    if (countyPaths.has(path)) return <CountyPage page={currentPage} navigate={navigate} />;
+    if (countyPaths.has(path)) {
+      return <CountyPage page={currentPage} navigate={navigate} masterPlans={siteContent.communityMasterPlans?.[path]} />;
+    }
     return <StandardPage page={currentPage} navigate={navigate} />;
   };
 

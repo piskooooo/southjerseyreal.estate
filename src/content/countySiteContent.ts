@@ -1,6 +1,7 @@
 import { applyCommunityProfiles } from "./communityProfiles";
 import { COMMUNITY_SUMMARIES_VERSION, upgradeCommunitySummaries } from "./communitySummaryRevisions";
 import { generatedPages } from "./generatedSiteData";
+import communityMasterPlans from "./communityMasterPlans.json";
 import type { CountySiteContent } from "./managedContentRuntime";
 
 // The full county material stays available synchronously to builds/editor, and
@@ -9,4 +10,5 @@ export const countySiteContent: CountySiteContent = {
   pages: applyCommunityProfiles(generatedPages),
   communitySummariesVersion: COMMUNITY_SUMMARIES_VERSION,
   upgradeCommunitySummaries,
+  communityMasterPlans,
 };

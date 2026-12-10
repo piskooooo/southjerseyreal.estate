@@ -15,7 +15,7 @@ import {
   type InsightArticleContent,
   type InsightIndexContent,
 } from "./insights";
-import type { ContentBlock, ImageAsset, PageSection, SitePage } from "./types";
+import type { CommunityMasterPlans, ContentBlock, ImageAsset, PageSection, SitePage } from "./types";
 import { workingWithAgentGuidePath } from "./workingWithAgentGuide";
 import { gclGuidePath, googleMapsDisclosure, legacyGoogleMapsDisclosure } from "./gclGuide";
 import { buyerAgencyReviewDate, buyerGuidePath, previousBuyerReviewDate, upgradeBuyerAgencyParagraph } from "./buyerAgencyRevision";
@@ -132,12 +132,14 @@ export type ManagedContentRecord = {
 export type PublicSiteContent = {
   sitewide: SitewideContent;
   pages: Map<string, ManagedPageDocument>;
+  communityMasterPlans?: CommunityMasterPlans;
 };
 
 export type CountySiteContent = {
   pages: readonly SitePage[];
   communitySummariesVersion: number;
   upgradeCommunitySummaries: (page: SitePage, seed: SitePage) => void;
+  communityMasterPlans: CommunityMasterPlans;
 };
 
 export const sitewideSeed: SitewideContent = {
@@ -1009,6 +1011,7 @@ export function createManagedContentRuntime(countyContent?: CountySiteContent) {
   function seedPublicSiteContent(): PublicSiteContent {
     return {
       sitewide: sitewideSeed,
+      communityMasterPlans: countyContent?.communityMasterPlans,
       pages: new Map(managedPageSeeds.map((document) => [
         document.page.path,
         document,

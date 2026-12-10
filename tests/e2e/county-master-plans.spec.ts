@@ -1,0 +1,73 @@
+import { expect, test } from "@playwright/test";
+
+const woodburyPlan = "https://woodbury.nj.us/DocumentCenter/View/493/Comprehensive-Master-Plan-of-the-City-of-Woodbury---December-4-2006-PDF";
+
+test("serves a town's master plan before JavaScript", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto("/gloucester-county#woodbury");
+    await expect(page.locator("article#woodbury").getByRole("link", { name: "2006 Master Plan for Woodbury", exact: true }))
+      .toHaveAttribute("href", woodburyPlan);
+    const nationalPark = page.locator("article#national-park");
+    await expect(nationalPark).toBeVisible();
+    await expect(nationalPark.getByRole("link", { name: /master plan/i })).toHaveCount(0);
+  } finally {
+    await context.close();
+  }
+});
+
+test("keeps the plan on a renamed published card and leaves removed towns out", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("analytics-consent", "denied"));
+  await page.route("**/rest/v1/site_pages?*", (route) => route.fulfill({
+    json: [{
+      page_key: "/gloucester-county",
+      published_at: "2026-12-10T12:00:00Z",
+      published_content: {
+        page: {
+          path: "/gloucester-county",
+          title: "Gloucester County",
+          sections: [{
+            id: "67e5c85c1d6a276044ed2f40",
+            kind: "town",
+            images: [],
+            blocks: [
+              { tag: "H3", text: "City of Woodbury" },
+              { tag: "P", text: "Published Woodbury introduction." },
+            ],
+          }],
+        },
+      },
+    }],
+  }));
+  await page.route(woodburyPlan, (route) => route.fulfill({ body: "Official plan destination." }));
+  await page.goto("/gloucester-county");
+
+  const card = page.locator("article.town-card#city-of-woodbury");
+  await expect(card.getByText("Published Woodbury introduction.")).toBeVisible();
+  await expect(card.getByRole("button", { name: /expand/i })).toHaveCount(0);
+  await expect(page.locator("article.town-card#deptford-township")).toHaveCount(0);
+  const plan = card.getByRole("link", { name: "2006 Master Plan for City of Woodbury", exact: true });
+  await expect(plan).toBeVisible();
+  await plan.click();
+  await expect(page).toHaveURL(woodburyPlan);
+});
+
+test("shows the master plan when a town card is expanded", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("analytics-consent", "denied"));
+  await page.route("**/rest/v1/site_pages?*", (route) => route.fulfill({
+    contentType: "application/json",
+    body: "[]",
+  }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/gloucester-county");
+
+  const card = page.locator("article.town-card#woodbury");
+  const plan = card.getByRole("link", { name: "2006 Master Plan for Woodbury", exact: true });
+  await expect(plan).toBeHidden();
+  await card.getByRole("button", { name: "Expand Woodbury details", exact: true }).click();
+  await expect(plan).toBeVisible();
+  await expect(plan).toHaveAttribute("href", woodburyPlan);
+  await card.getByRole("button", { name: "Collapse Woodbury details", exact: true }).click();
+  await expect(plan).toBeHidden();
+});

@@ -135,6 +135,14 @@ function TownCard({
       <a href={masterPlan.href} aria-label={masterPlan.accessibleLabel}>{masterPlan.label}</a>
     </p>
   ) : null;
+  const sourceBlocks = masterPlan ? detailBlocks.filter((block) => block.tag === "SOURCE") : [];
+  const profileBlocks = masterPlan ? detailBlocks.filter((block) => block.tag !== "SOURCE") : detailBlocks;
+  const profileDetails = profileBlocks.length > 0
+    ? <Blocks blocks={profileBlocks} navigate={navigate} headingLevel="compact" />
+    : null;
+  const sourceDetails = sourceBlocks.length > 0
+    ? <Blocks blocks={sourceBlocks} navigate={navigate} headingLevel="compact" />
+    : null;
   const toggleCard = (event: MouseEvent<HTMLElement>) => {
     if (!hasDetails || isInteractiveTarget(event.target)) return;
     onToggle();
@@ -176,7 +184,12 @@ function TownCard({
           <>
             <div id={detailsId} className="town-card-details" hidden={!expanded}>
               {masterPlanLink}
-              <Blocks blocks={detailBlocks} navigate={navigate} headingLevel="compact" />
+              {masterPlanLink ? (
+                <div className="town-card-detail-grid">
+                  {profileDetails}
+                  {sourceDetails}
+                </div>
+              ) : profileDetails}
             </div>
             <button
               type="button"

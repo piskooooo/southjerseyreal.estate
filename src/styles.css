@@ -845,6 +845,20 @@ p a:focus-visible {
   border-top: 1px solid var(--section-line);
 }
 
+.town-card-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  row-gap: 1rem;
+}
+
+.town-card-details > .town-card-master-plan {
+  max-inline-size: none;
+  padding-block-end: 0.6rem;
+  border-block-end: 1px solid var(--section-line);
+  margin-block-end: 0.65rem;
+}
+
 .town-card-indicator {
   position: relative;
   display: inline-flex;
@@ -2615,8 +2629,13 @@ p a:focus-visible {
 }
 
 @media (min-width: 1060px) {
-  .town-card.is-expanded .town-card-details > div {
+  .town-card.is-expanded .town-card-details > div:not(.town-card-detail-grid) {
     column-count: 2;
+    column-gap: clamp(1.4rem, 3vw, 2rem);
+  }
+
+  .town-card-detail-grid:has(> :nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: clamp(1.4rem, 3vw, 2rem);
   }
 

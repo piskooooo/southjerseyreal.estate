@@ -68,6 +68,42 @@ test("shows the master plan when a town card is expanded", async ({ page }) => {
   await card.getByRole("button", { name: "Expand Woodbury details", exact: true }).click();
   await expect(plan).toBeVisible();
   await expect(plan).toHaveAttribute("href", woodburyPlan);
+  const firstFact = card.locator(".town-card-details p").filter({ hasText: /^Population:/ }).locator("strong");
+  const firstSource = card.locator(".content-source-note").first();
+  const [factBox, planBox, sourceBox] = await Promise.all([
+    firstFact.boundingBox(), plan.boundingBox(), firstSource.boundingBox(),
+  ]);
+  expect(factBox!.y - (planBox!.y + planBox!.height)).toBeGreaterThanOrEqual(12);
+  expect(sourceBox!.y).toBeGreaterThan(factBox!.y + factBox!.height);
+  await expect(plan.locator("..")).toHaveCSS("border-bottom-width", "1px");
   await card.getByRole("button", { name: "Collapse Woodbury details", exact: true }).click();
   await expect(plan).toBeHidden();
+});
+
+test("places the master plan and divider above both desktop columns", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("analytics-consent", "denied"));
+  await page.route("**/rest/v1/site_pages?*", (route) => route.fulfill({ json: [] }));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/atlantic-county#atlantic-city");
+
+  const card = page.locator("article.town-card#atlantic-city");
+  const plan = card.getByRole("link", { name: "2008 Master Plan for Atlantic City", exact: true });
+  const details = card.locator(".town-card-details");
+  const planRow = card.locator(".town-card-master-plan");
+  const population = details.locator("p").filter({ hasText: /^Population:/ }).locator("strong");
+  const firstSource = card.locator(".content-source-note strong").first();
+  await expect(plan).toBeVisible();
+  const [populationBox, planBox, sourceBox] = await Promise.all([
+    population.boundingBox(), plan.boundingBox(), firstSource.boundingBox(),
+  ]);
+  expect(Math.abs(planBox!.x - populationBox!.x)).toBeLessThanOrEqual(2);
+  expect(populationBox!.y - (planBox!.y + planBox!.height)).toBeGreaterThanOrEqual(12);
+  expect(sourceBox!.x).toBeGreaterThan(populationBox!.x + populationBox!.width);
+  await expect(planRow).toHaveCSS("border-bottom-width", "1px");
+  const [rowBox, detailsBox] = await Promise.all([planRow.boundingBox(), details.boundingBox()]);
+  expect(rowBox!.x).toBeCloseTo(detailsBox!.x);
+  expect(rowBox!.width).toBeCloseTo(detailsBox!.width);
+  const dividerY = rowBox!.y + rowBox!.height;
+  expect(populationBox!.y).toBeGreaterThan(dividerY);
+  expect(sourceBox!.y).toBeGreaterThan(dividerY);
 });

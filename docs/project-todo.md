@@ -1,6 +1,6 @@
 # South Jersey Real Estate Project Checklist
 
-Last reviewed: November 15, 2026 (selected navigation and consent preview)
+Last reviewed on December 10, 2026, after the municipal master-plan layout release.
 
 **Roadmap status: Complete.** The selected roadmap closed on August 7, 2026.
 The owner separately selected the September 4 audit corrections below. Their
@@ -19,13 +19,39 @@ work on `southjerseyreal.estate`. Check an item only after completing its
 **Done when** test. Never place passwords, SMTP credentials, webhook URLs, lead
 data, or other secrets in this file.
 
-## Owner-selected December 10 Town Master Plans
+## Owner-selected December 10 Town Master Plans — Published
 
-Arthur selected links to available municipal master plans from the county town
-cards. Add dated links to complete adopted plans from public agencies.
+Arthur approved publication of dated links to complete adopted municipal
+master plans from the county town cards on December 10, 2026.
 
-- [ ] Review the county-page preview and approve publication.
-- [ ] Verify the released links on all seven county pages after deployment.
+- [x] Review the county-page preview and approve publication.
+- [x] Verify the released links on all seven county pages after deployment.
+
+Commit `c87e8c103ae3dd850f75f34f588cc7f857b00d01` deployed to production at
+2:45 p.m. ET. All seven canonical routes returned HTTP 200, matched the
+deployment bundle, and displayed all 49 expected links in desktop and mobile
+expanded cards and in the initial HTML. Counts were Atlantic 6, Burlington 15,
+Camden 6, Cape May 5, Cumberland 5, Gloucester 10, and Salem 2.
+[Cloudflare production deployment](https://a0f680e4.southjerseyreal-estate.pages.dev).
+
+Direct destination checks resolved 47 links. Evesham and North Hanover showed
+verification screens in Chrome. North Hanover's adopted PDF was also retrieved
+through its municipal catalog. Both catalogs list the published PDF URLs.
+
+The first GitHub workflow attempt passed the master-plan tests and 195 of 196
+rendered checks. The homepage-to-Counties page-view mismatch also reproduced
+on the pre-release commit `06e9d5f` in a local fixture. The retry was cancelled
+after Arthur directed that Actions minutes be held until December 16, 2026.
+[GitHub workflow](https://github.com/piskooooo/southjerseyreal.estate/actions/runs/48631730128).
+
+Arthur approved a full-width row for the master-plan link above the town facts
+and sources, with a divider spanning the details area. Commit
+`01b1c79fc96d652c88582bdec942864537563b3b` deployed to production at 3:14 p.m. ET
+on December 10, 2026. Live browser checks at 1440 px and 390 px confirmed all 49
+links and the full-width divider across all seven county pages. Local checks
+passed 391 unit tests, 197 browser tests, and all four Edge Function entrypoint
+type checks. The release used zero GitHub Actions minutes.
+[Cloudflare layout deployment](https://ea74dd15.southjerseyreal-estate.pages.dev).
 
 Update the source list in `src/content/communityMasterPlans.json` when a plan
 is superseded or a municipality moves its files. The county route and stable

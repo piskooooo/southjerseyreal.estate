@@ -1,6 +1,6 @@
 # South Jersey Real Estate Project Checklist
 
-Last reviewed on December 10, 2026, after the inquiry newsletter opt-in release.
+Last reviewed on December 10, 2026, after the Deptford Mall article release.
 
 **Roadmap status: Complete.** The selected roadmap closed on August 7, 2026.
 The owner separately selected the September 4 audit corrections below. Their
@@ -18,6 +18,15 @@ Use this file as the source of truth for project status and any future selected
 work on `southjerseyreal.estate`. Check an item only after completing its
 **Done when** test. Never place passwords, SMTP credentials, webhook URLs, lead
 data, or other secrets in this file.
+
+## Owner-selected December 10 Deptford Mall Article — Published
+
+Arthur approved the private preview and authorized publication. The live
+[Deptford Mall article](https://southjerseyreal.estate/insights/before-deptford-mall)
+links to the original 1970, 1980, 1990, and 2000 aerial figures. Cloudflare
+deployed reviewed source commit `1e2e5c2cd95561417b426c1d3292768d85ddd1ec`
+at 10:29 p.m. ET. The canonical route returned HTTP 200 and served the same
+bundle as the [production deployment](https://9763ca6c.southjerseyreal-estate.pages.dev).
 
 ## Owner-selected December 10 Inquiry Newsletter Opt-In — Published
 

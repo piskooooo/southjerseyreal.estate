@@ -450,7 +450,7 @@ describe("website editor content normalization", () => {
       "/insights/new-jersey-homebuying-process",
     ) as ManagedPageDocument;
 
-    expect(hub.insightIndex?.articles).toHaveLength(10);
+    expect(hub.insightIndex?.articles).toHaveLength(11);
     expect(article.insightArticle?.sections.length).toBeGreaterThanOrEqual(5);
     expect(article.insightArticle?.author).toBe("Arthur Pisko Jr.");
     expect(article.insightArticle?.sources.every((source) => source.tag === "SOURCE")).toBe(true);
@@ -475,11 +475,32 @@ describe("website editor content normalization", () => {
     olderIndex.insightIndex!.articles[0].title = "Owner's guide title";
 
     const normalized = normalizeManagedContent("/insights", olderIndex) as ManagedPageDocument;
-    expect(normalized.insightIndex?.articles).toHaveLength(10);
+    expect(normalized.insightIndex?.articles).toHaveLength(11);
     expect(normalized.insightIndex?.articles.map((article) => article.href)).toContain(
       "/insights/coastal-property-due-diligence",
     );
     expect(normalized.insightIndex?.articles[0].title).toBe("Owner's guide title");
+  });
+
+  it("registers the Deptford article with direct aerial links and upgrades the library once", () => {
+    const path = "/insights/before-deptford-mall";
+    const article = managedContentSeeds.get(path) as ManagedPageDocument;
+    expect(article?.insightArticle?.sources.slice(0, 2).map((source) => source.href)).toEqual([
+      "https://www.dvrpc.org/reports/06027.pdf#page=14",
+      "https://www.dvrpc.org/reports/06027.pdf#page=15",
+    ]);
+    expect(() => validateManagedContentForPublish(path, structuredClone(article))).not.toThrow();
+
+    const legacy = structuredClone(managedContentSeeds.get("/insights")) as ManagedPageDocument;
+    legacy.insightIndexVersion = 3;
+    const firstCard = { ...legacy.insightIndex!.articles[1], title: "Owner's guide title" };
+    legacy.insightIndex!.articles = [firstCard];
+
+    const upgraded = normalizeManagedContent("/insights", legacy) as ManagedPageDocument;
+    expect(upgraded.insightIndexVersion).toBe(4);
+    expect(upgraded.insightIndex!.articles).toEqual([firstCard, expect.objectContaining({ href: path })]);
+    upgraded.insightIndex!.articles.pop();
+    expect(normalizeManagedContent("/insights", upgraded)).toEqual(upgraded);
   });
 
   it("adds the newer guides to the complete version-one library and updates its legacy buyer review date", () => {
@@ -487,7 +508,9 @@ describe("website editor content normalization", () => {
     const legacy = structuredClone(seed);
     legacy.insightIndexVersion = 1;
     legacy.insightIndex!.articles = legacy.insightIndex!.articles.filter((card) => (
-      card.href !== "/insights/working-with-a-real-estate-agent-in-new-jersey" && card.href !== "/insights/glassboro-camden-line"
+      card.href !== "/insights/working-with-a-real-estate-agent-in-new-jersey"
+      && card.href !== "/insights/glassboro-camden-line"
+      && card.href !== "/insights/before-deptford-mall"
     ));
     legacy.insightIndex!.articles.find((card) => card.href === buyerGuidePath)!.reviewedDate = previousBuyerReviewDate;
     expect(legacy.insightIndex!.articles).toHaveLength(8);
@@ -495,7 +518,7 @@ describe("website editor content normalization", () => {
 
     const normalized = normalizeManagedContent("/insights", legacy) as ManagedPageDocument;
     expect(normalized.insightIndex).toEqual(seed.insightIndex);
-    expect(normalized.insightIndexVersion).toBe(3);
+    expect(normalized.insightIndexVersion).toBe(4);
     expect(legacy).toEqual(original);
     expect(normalizeManagedContent("/insights", structuredClone(normalized))).toEqual(normalized);
   });
@@ -519,9 +542,9 @@ describe("website editor content normalization", () => {
     expect(normalized.insightIndex).toEqual({
       ...original.insightIndex,
       articles: [...original.insightIndex!.articles, newCard,
-        (managedContentSeeds.get("/insights") as ManagedPageDocument).insightIndex!.articles.find((card) => card.href === "/insights/glassboro-camden-line")!],
+        ...cards.filter((card) => ["/insights/glassboro-camden-line", "/insights/before-deptford-mall"].includes(card.href))],
     });
-    expect(normalized.insightIndexVersion).toBe(3);
+    expect(normalized.insightIndexVersion).toBe(4);
     expect(legacy).toEqual(original);
     expect(normalizeManagedContent("/insights", structuredClone(normalized))).toEqual(normalized);
   });
@@ -538,10 +561,10 @@ describe("website editor content normalization", () => {
     const original = structuredClone(legacy);
 
     const normalized = normalizeManagedContent("/insights", legacy) as ManagedPageDocument;
-    expect(normalized).toEqual({ ...original, insightIndexVersion: 3, insightIndex: {
+    expect(normalized).toEqual({ ...original, insightIndexVersion: 4, insightIndex: {
       ...original.insightIndex,
       articles: [...original.insightIndex!.articles,
-        (managedContentSeeds.get("/insights") as ManagedPageDocument).insightIndex!.articles.find((card) => card.href === "/insights/glassboro-camden-line")!],
+        ...cards.filter((card) => ["/insights/glassboro-camden-line", "/insights/before-deptford-mall"].includes(card.href))],
     } });
     expect(legacy).toEqual(original);
     expect(normalizeManagedContent("/insights", structuredClone(normalized))).toEqual(normalized);
@@ -549,7 +572,7 @@ describe("website editor content normalization", () => {
 
   it.each(["ninth card", "entire library"])("preserves a current-version removal of the %s", (removal) => {
     const draft = structuredClone(managedContentSeeds.get("/insights")) as ManagedPageDocument;
-    draft.insightIndexVersion = 3;
+    draft.insightIndexVersion = 4;
     draft.insightIndex!.articles = removal === "entire library" ? [] : draft.insightIndex!.articles.filter((card) => (
       card.href !== "/insights/working-with-a-real-estate-agent-in-new-jersey"
     ));

@@ -62,18 +62,18 @@ describe("GCL guide", () => {
     expect(screen.queryByRole("button", { name: "Load interactive map" })).toBeNull();
   });
 
-  it("adds only the GCL card to version-two indexes without restoring removed older cards", () => {
+  it("adds articles introduced after version two without restoring removed older cards", () => {
     const value = seed("/insights");
     value.insightIndexVersion = 2;
     value.insightIndex!.articles = [{ ...value.insightIndex!.articles[1], title: "Owner's selected guide" }];
     const original = structuredClone(value);
     const upgraded = normalizeManagedContent("/insights", value) as ManagedPageDocument;
     expect(upgraded.insightIndex!.articles.map((card) => card.href)).toEqual([
-      original.insightIndex!.articles[0].href, path,
+      original.insightIndex!.articles[0].href, path, "/insights/before-deptford-mall",
     ]);
     expect(upgraded.insightIndex!.articles[0]).toEqual(original.insightIndex!.articles[0]);
     expect(value).toEqual(original);
-    upgraded.insightIndex!.articles.pop();
+    upgraded.insightIndex!.articles = upgraded.insightIndex!.articles.filter((card) => card.href !== path);
     expect(normalizeManagedContent("/insights", upgraded)).toEqual(upgraded);
   });
 

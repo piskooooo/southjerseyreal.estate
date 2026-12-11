@@ -14,13 +14,13 @@ const dateLabel = (stamp: string) => new Intl.DateTimeFormat("en-US", {
   day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
 }).format(new Date(`${stamp}T00:00:00Z`));
 
-async function screenSnapshot(page: Page) {
-  return page.evaluate(() => {
+async function screenSnapshot(page: Page, hasChecklist: boolean) {
+  return page.evaluate((hasChecklist) => {
     const selectors = [
       "body", ".site-header", ".insight-article-hero", ".insight-print-site", ".insight-article-hero h1",
       ".insight-article-summary", ".insight-article-layout", ".insight-table-of-contents",
       ".insight-article-body", ".insight-article-body h2", ".insight-article-notice",
-      ".insight-checklist", ".insight-checklist li", ".content-source-note a",
+      ...(hasChecklist ? [".insight-checklist", ".insight-checklist li"] : []), ".content-source-note a",
       ".insight-related-section", ".site-footer", ".brokerage-disclosure-footer",
     ];
     return selectors.map((selector) => {
@@ -41,7 +41,7 @@ async function screenSnapshot(page: Page) {
         maxWidth: style.maxWidth,
       };
     });
-  });
+  }, hasChecklist);
 }
 
 async function expectPrintedContent(page: Page, path: string) {
@@ -133,6 +133,7 @@ for (const { width, theme, paper } of [
     expect(new Set(guidePaths)).toEqual(new Set(Object.keys(insightArticles)));
     expect(guidePaths).toContain(agentGuidePath);
     for (const path of guidePaths) {
+      const hasChecklist = insightArticles[path].sections.some((section) => section.checklist.length > 0);
       await page.goto(path, { waitUntil: "domcontentloaded" });
       await expect(page.locator('[data-seo-prerendered="true"]')).toHaveCount(0);
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -145,7 +146,7 @@ for (const { width, theme, paper } of [
         await printAction.click();
         expect(await page.evaluate(() => (window as Window & { guidePrintCalls: number }).guidePrintCalls)).toBe(1);
       }
-      const before = await screenSnapshot(page);
+      const before = await screenSnapshot(page, hasChecklist);
       await page.emulateMedia({ media: "print" });
       await expectPrintedContent(page, path);
       for (const selector of [".site-header", ".insight-back-link", ".insight-print-action", ".insight-table-of-contents",
@@ -172,7 +173,7 @@ for (const { width, theme, paper } of [
       expect(pdf.length).toBeGreaterThan(10_000);
 
       await page.emulateMedia({ media: "screen" });
-      await expect.poll(() => screenSnapshot(page)).toEqual(before);
+      await expect.poll(() => screenSnapshot(page, hasChecklist)).toEqual(before);
       await expect(page.locator(".insight-print-site")).toBeHidden();
       await expect(page.locator(".site-header")).toBeVisible();
       await expect(page.locator(".insight-related-section")).toBeVisible();

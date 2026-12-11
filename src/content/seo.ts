@@ -125,6 +125,7 @@ const breadcrumbParentByPath = new Map<string, string>([
   ["/insights/wells-septic-acreage-and-environmental-constraints", "/insights"],
   ["/insights/working-with-a-real-estate-agent-in-new-jersey", "/insights"],
   ["/insights/glassboro-camden-line", "/insights"],
+  ["/insights/before-deptford-mall", "/insights"],
 ]);
 
 const breadcrumbLabelByPath = new Map<string, string>([

@@ -18,11 +18,12 @@ import {
 import type { CommunityMasterPlans, ContentBlock, ImageAsset, PageSection, SitePage } from "./types";
 import { workingWithAgentGuidePath } from "./workingWithAgentGuide";
 import { gclGuidePath, googleMapsDisclosure, legacyGoogleMapsDisclosure } from "./gclGuide";
+import { deptfordMallArticlePath } from "./deptfordMallArticle";
 import { buyerAgencyReviewDate, buyerGuidePath, previousBuyerReviewDate, upgradeBuyerAgencyParagraph } from "./buyerAgencyRevision";
 import { municipalExample, municipalExampleSources, municipalGuidePath, newsletterSample, zoningDirectorySource } from "./auditContent";
 
 export const SITEWIDE_CONTENT_KEY = "__sitewide__";
-const INSIGHT_INDEX_VERSION = 3;
+const INSIGHT_INDEX_VERSION = 4;
 const INSIGHT_CONTACT_LINKS_VERSION = 1;
 const INSIGHT_AGENT_GUIDE_LINKS_VERSION = 1;
 const COUNTY_GUIDE_LINKS_VERSION = 1;
@@ -703,6 +704,13 @@ export function createManagedContentRuntime(countyContent?: CountySiteContent) {
         const cards = document.insightIndex?.articles;
         const newCard = seedDocument.insightIndex?.articles.find((card) => card.href === gclGuidePath);
         if (cards && newCard && !cards.some((card) => card.href === gclGuidePath)) {
+          cards.push(structuredClone(newCard));
+        }
+      }
+      if (typeof storedVersion === "number" && storedVersion >= 1 && storedVersion < 4) {
+        const cards = document.insightIndex?.articles;
+        const newCard = seedDocument.insightIndex?.articles.find((card) => card.href === deptfordMallArticlePath);
+        if (cards && newCard && !cards.some((card) => card.href === deptfordMallArticlePath)) {
           cards.push(structuredClone(newCard));
         }
       }

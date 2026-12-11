@@ -23,6 +23,7 @@ const deepMatches = [
   { path: "/insights/wells-septic-acreage-and-environmental-constraints", query: "pumping records", section: 2 },
   { path: "/insights/working-with-a-real-estate-agent-in-new-jersey", query: "designated agency", section: 2 },
   { path: "/insights/glassboro-camden-line", query: "Lanning Square", section: 2 },
+  { path: "/insights/before-deptford-mall", query: "wetlands to its east", section: 1 },
 ];
 
 test.beforeEach(async ({ context, page }) => {

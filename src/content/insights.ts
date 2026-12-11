@@ -3,6 +3,7 @@ import { workingWithAgentGuide, workingWithAgentGuidePath } from "./workingWithA
 import { buyerAgencyParagraph, buyerAgencyReviewDate, buyerAgencySource } from "./buyerAgencyRevision";
 import { municipalExample, municipalExampleSources, zoningDirectorySource } from "./auditContent";
 import { gclGuide, gclGuidePath } from "./gclGuide";
+import { deptfordMallArticle, deptfordMallArticlePath } from "./deptfordMallArticle";
 
 export type InsightCard = {
   category: string;
@@ -125,10 +126,18 @@ export const insightIndex: InsightIndexContent = {
       summary: gclGuide.summary,
       title: gclGuide.title,
     },
+    {
+      category: deptfordMallArticle.category,
+      href: deptfordMallArticlePath,
+      reviewedDate: deptfordMallArticle.reviewedDate,
+      summary: deptfordMallArticle.summary,
+      title: deptfordMallArticle.title,
+    },
   ],
 };
 
 export const insightArticles: Record<string, InsightArticleContent> = {
+  [deptfordMallArticlePath]: deptfordMallArticle,
   "/insights/new-jersey-homebuying-process": {
     author: arthurByline,
     category: "Buying",

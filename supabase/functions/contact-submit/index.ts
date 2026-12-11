@@ -275,10 +275,9 @@ async function processNotification(
         name: "Arthur Pisko Jr.",
         email: configuredEmail("CONTACT_NOTIFICATION_TO_EMAIL"),
       },
-      replyTo: {
-        name: work.name.slice(0, 70),
-        email: work.email,
-      },
+      ...(work.email ? {
+        replyTo: { name: work.name.slice(0, 70), email: work.email },
+      } : {}),
       subject: rendered.subject,
       textContent: rendered.textContent,
       idempotencyKey: work.notificationKey,
@@ -418,7 +417,7 @@ Deno.serve(async (request) => {
       }, error instanceof RangeError ? 413 : 400);
     }
 
-    const validation = validateContactRequest(body);
+    const validation = validateContactRequest(body, allowedOrigin);
     if (!validation.ok) {
       return jsonResponse(allowedOrigin, {
         ok: false,
@@ -455,8 +454,14 @@ Deno.serve(async (request) => {
     }
 
     const admin = createAdminClient();
-    const [emailHash, clientHash] = await Promise.all([
-      hmacHex(`contact-email:v1\0${validation.value.email}`),
+    // Keep existing email buckets. A phone-only inquiry uses a separate
+    // namespace and ignores punctuation and an optional US country code.
+    const { email, phone } = validation.value;
+    const contactKey = email === null
+      ? `contact-phone:v1\0${phone.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "")}`
+      : `contact-email:v1\0${email}`;
+    const [contactHash, clientHash] = await Promise.all([
+      hmacHex(contactKey),
       hmacHex(`contact-client:v1\0${clientIp(request)}`),
     ]);
     const { data, error } = await admin.rpc("begin_contact_inquiry_from_site", {
@@ -468,7 +473,7 @@ Deno.serve(async (request) => {
       p_message: validation.value.message,
       p_source_path: validation.value.sourcePath,
       p_source_origin: allowedOrigin,
-      p_email_hash: emailHash,
+      p_email_hash: contactHash,
       p_client_hash: clientHash,
     });
     if (error) throw error;
@@ -488,12 +493,12 @@ Deno.serve(async (request) => {
     }
 
     // Custom contact origins can include another site with its own form.
-    const newsletterRequest = validation.value.newsletterOptIn &&
+    const newsletterRequest = validation.value.newsletterOptIn && email !== null &&
         DEFAULT_ALLOWED_ORIGINS.includes(allowedOrigin)
       ? requestInquiryNewsletterConfirmation(
         admin,
         acceptance,
-        validation.value.email,
+        email,
       )
       : undefined;
 

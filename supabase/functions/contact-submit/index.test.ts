@@ -266,6 +266,43 @@ describe("contact request and notification safety", () => {
     expect(rpc.mock.calls.map(([name]) => name)).toEqual(["begin_contact_inquiry_from_site"]);
   });
 
+  it.each([
+    ["Visitor@example.com", "", "contact-email:v1\0visitor@example.com"],
+    ["", "(856) 555-0100", "contact-phone:v1\0" + "8565550100"],
+    [" ", "+1 856.555.0100", "contact-phone:v1\0" + "8565550100"],
+  ])("persists personal inquiries with one method and a stable HMAC %#", async (email, phone, key) => {
+    const origin = "https://arthurpisko.realtor";
+    environment.CONTACT_ALLOWED_ORIGINS = origin;
+    environment.TURNSTILE_EXPECTED_HOSTNAMES = new URL(origin).hostname;
+    const request = newsletterInquiry({ email, phone, newsletterOptIn: true }, origin);
+    mockAcceptedInquiry();
+
+    const response = await handleRequest(request);
+
+    expect(response.status).toBe(201);
+    expect(await response.json()).not.toHaveProperty("newsletterConfirmation");
+    expect(rpc).toHaveBeenCalledOnce();
+    expect(rpc).toHaveBeenCalledWith("begin_contact_inquiry_from_site", expect.objectContaining({
+      p_email: email.trim().toLowerCase() || null,
+      p_phone: phone || null,
+      p_source_origin: origin,
+      p_email_hash: createHmac("sha256", environment.CONTACT_AUDIT_HMAC_KEY)
+        .update(key).digest("hex"),
+    }));
+  });
+
+  it("rejects a one-method inquiry with a mismatched Turnstile hostname", async () => {
+    const origin = "https://arthurpisko.realtor";
+    environment.CONTACT_ALLOWED_ORIGINS = origin;
+    environment.TURNSTILE_EXPECTED_HOSTNAMES = "arthurpisko.realtor,southjerseyreal.estate";
+    const request = newsletterInquiry({ phone: "" }, origin);
+    vi.mocked(fetch).mockReset().mockResolvedValueOnce(Response.json({
+      success: true, action: "turnstile-spin-v2", hostname: "southjerseyreal.estate",
+    }));
+    expect((await handleRequest(request)).status).toBe(403);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
   it("does not send a confirmation when the inquiry request is replayed", async () => {
     const request = newsletterInquiry({ newsletterOptIn: true, email: "different@example.com" });
     mockAcceptedInquiry(false);
@@ -380,6 +417,24 @@ describe("contact request and notification safety", () => {
     expect(rpc).toHaveBeenCalledWith("defer_contact_notification", expect.objectContaining({
       p_status: "manual_review",
     }));
+  });
+
+  it("omits Reply-To and directs phone-only follow-up to the supplied phone", async () => {
+    await process(notification({ email: null, sourceOrigin: "https://arthurpisko.realtor" }));
+    expect(send).toHaveBeenCalledOnce();
+    const input = send.mock.calls[0][0];
+    expect(input).not.toHaveProperty("replyTo");
+    expect(input.textContent).toContain("Phone: 555-0100");
+    expect(input.textContent).toContain("Call the visitor");
+    expect(input.textContent).not.toMatch(/Email:|Reply to this email/);
+  });
+
+  it("retains Reply-To when a visitor supplies only email", async () => {
+    await process(notification({ phone: null, sourceOrigin: "https://arthurpisko.realtor" }));
+    const input = send.mock.calls[0][0];
+    expect(input.replyTo.email).toBe("visitor@example.com");
+    expect(input.textContent).toContain("Reply to this email");
+    expect(input.textContent).not.toContain("Phone:");
   });
 
   it("delivers an old inquiry that has never been attempted", async () => {

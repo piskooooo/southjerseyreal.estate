@@ -361,6 +361,31 @@ as a database-test failure.
 
 ## View Private Contact Inquiries
 
+### Personal site reply options
+
+Release `20261211220000_personal_contact_methods.sql` before the matching
+`contact-submit` function, then the personal site after delivery verification.
+The migration keeps the service-only RPC signatures. Only the exact
+`https://arthurpisko.realtor` origin may omit one contact field. The Edge
+Function validates the allowed origin against the Turnstile hostname before
+storage. Regional and legacy callers still need both fields.
+
+An unused contact field is stored as NULL. Email retains its rate limit when
+present. Otherwise the existing `p_email_hash` argument carries a separate
+phone HMAC based on digits without a leading US country code for 11-digit
+numbers starting with 1. Client limits and retention are unchanged.
+Phone-only notifications omit Reply-To. The personal site cannot opt into
+the regional newsletter.
+
+Run the rollback-only `supabase/tests/contact-method-regression.sql` in an
+isolated test database alongside the source and outcome checks. For a real
+preview, verify each single-method path with a labeled test and confirm inbox
+receipt, notification routing, no signup and scoped cleanup. A localhost
+origin alone correctly retains the two-field rule. Do not expand the
+production allowlist for testing. If reverting, restore the personal frontend
+first and keep the compatible receiver for outstanding notifications and
+single-method records. Never restore NOT NULL constraints over those records.
+
 ### Source attribution and delivery evidence
 
 The contact handler records the allowed request origin only after its hostname

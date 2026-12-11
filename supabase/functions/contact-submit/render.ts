@@ -2,8 +2,8 @@ export type ContactNotificationWork = {
   inquiryId: string;
   notificationKey: string;
   name: string;
-  email: string;
-  phone: string;
+  email: string | null;
+  phone: string | null;
   interest: string;
   message: string;
   sourcePath: string;
@@ -38,8 +38,8 @@ export function renderContactNotification(work: ContactNotificationWork): {
     `A new ${site}${site === "website" ? "" : " website"} inquiry was received.`,
     "",
     `Name: ${work.name}`,
-    `Email: ${work.email}`,
-    `Phone: ${work.phone}`,
+    ...(work.email ? [`Email: ${work.email}`] : []),
+    ...(work.phone ? [`Phone: ${work.phone}`] : []),
     `Interest: ${work.interest}`,
     `Submitted: ${submissionTime(work.createdAt)}`,
     `Source: ${work.sourcePath}`,
@@ -49,7 +49,9 @@ export function renderContactNotification(work: ContactNotificationWork): {
     "Message:",
     work.message,
     "",
-    "Reply to this email to respond directly to the visitor.",
+    work.email
+      ? "Reply to this email to respond directly to the visitor."
+      : "Call the visitor at the phone number above.",
     "This contact inquiry did not subscribe the visitor to newsletters.",
   ];
   return { subject, textContent: lines.join("\n") };

@@ -26,11 +26,13 @@ export type ContactRequestBody = {
   mode?: unknown;
 };
 
-export type ValidContactRequest = {
+type ContactMethods =
+  | { email: string; phone: string | null }
+  | { email: null; phone: string };
+
+export type ValidContactRequest = ContactMethods & {
   requestId: string;
   name: string;
-  email: string;
-  phone: string;
   interest: string;
   message: string;
   newsletterOptIn: boolean;
@@ -86,8 +88,35 @@ export function normalizedEmail(value: unknown): string | null {
   return email;
 }
 
+function contactMethods(
+  body: ContactRequestBody,
+  origin?: string,
+): ContactMethods | { code: string } {
+  const personal = origin === "https://arthurpisko.realtor";
+  const email = normalizedEmail(body.email);
+  // A blank optional field is absent. A malformed value must still be rejected.
+  if (!email && (!personal || normalizedLine(body.email ?? "", 320) !== "")) {
+    return { code: "invalid_email" };
+  }
+
+  const phone = normalizedLine(body.phone ?? "", 60);
+  if (phone === null || (!personal && !phone)) {
+    return { code: "invalid_phone" };
+  }
+  if (personal && phone) {
+    const digits = phone.replace(/\D/g, "");
+    if (!/^\+?[0-9 ().-]+$/.test(phone) || digits.length < 7 || digits.length > 15) {
+      return { code: "invalid_phone" };
+    }
+  }
+  if (email) return { email, phone: phone || null };
+  if (phone) return { email: null, phone };
+  return { code: "missing_contact" };
+}
+
 export function validateContactRequest(
   body: ContactRequestBody,
+  allowedOrigin?: string,
 ): ContactValidationResult {
   if (typeof body.company === "string" && body.company.trim()) {
     return { ok: true, spam: true };
@@ -105,11 +134,8 @@ export function validateContactRequest(
   const name = normalizedLine(body.name, 120);
   if (!name) return { ok: false, code: "invalid_name" };
 
-  const email = normalizedEmail(body.email);
-  if (!email) return { ok: false, code: "invalid_email" };
-
-  const phone = normalizedLine(body.phone, 60);
-  if (!phone) return { ok: false, code: "invalid_phone" };
+  const methods = contactMethods(body, allowedOrigin);
+  if ("code" in methods) return { ok: false, code: methods.code };
 
   const interest = normalizedLine(body.interest, 100);
   if (!interest) return { ok: false, code: "invalid_interest" };
@@ -136,8 +162,7 @@ export function validateContactRequest(
     value: {
       requestId: body.requestId.toLowerCase(),
       name,
-      email,
-      phone,
+      ...methods,
       interest,
       message,
       newsletterOptIn: body.newsletterOptIn === true,

@@ -5,7 +5,7 @@ export type FetchLike = typeof fetch;
 export type ContactNotificationInput = {
   sender: { name: string; email: string };
   recipient: { name: string; email: string };
-  replyTo: { name: string; email: string };
+  replyTo?: { name: string; email: string };
   subject: string;
   textContent: string;
   idempotencyKey: string;

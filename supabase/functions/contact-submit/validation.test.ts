@@ -22,6 +22,42 @@ function validRequest(overrides: Record<string, unknown> = {}) {
 }
 
 describe("validateContactRequest", () => {
+  const personal = "https://arthurpisko.realtor";
+
+  it.each([
+    { email: " ", phone: "", code: "missing_contact" },
+    { email: "bad", phone: "856-555-0100", code: "invalid_email" },
+    { email: 123, phone: "856-555-0100", code: "invalid_email" },
+    { email: "a@example.com", phone: true, code: "invalid_phone" },
+    { email: "a@example.com", phone: "n/a", code: "invalid_phone" },
+    { email: null, phone: "123456", code: "invalid_phone" },
+    { email: "", phone: "1234567890123456", code: "invalid_phone" },
+    { email: "", phone: "123+4567", code: "invalid_phone" },
+    { email: "", phone: "123\n4567", code: "invalid_phone" },
+  ])("rejects missing or invalid personal contact details %#", ({ email, phone, code }) => {
+    expect(validateContactRequest(validRequest({ email, phone }), personal))
+      .toEqual({ ok: false, code });
+  });
+
+  it.each([
+    { email: undefined, phone: "+44 20 7946 0958" },
+    { email: "test@example.com", phone: null },
+    { email: "test@example.com", phone: "555.0100" },
+  ])("accepts valid personal contact methods %#", ({ email, phone }) => {
+    expect(validateContactRequest(validRequest({ email, phone }), personal))
+      .toMatchObject({ ok: true, spam: false, value: { email: email ?? null, phone } });
+  });
+
+  it.each(["https://southjerseyreal.estate", "https://arthurpisko.realtor.example", undefined])(
+    "requires both methods outside the personal site (%s)",
+    (origin) => {
+      expect(validateContactRequest(validRequest({ email: "", sourceOrigin: personal }), origin))
+        .toEqual({ ok: false, code: "invalid_email" });
+      expect(validateContactRequest(validRequest({ phone: "", sourceOrigin: personal }), origin))
+        .toEqual({ ok: false, code: "invalid_phone" });
+    },
+  );
+
   it("normalizes a valid contact request", () => {
     const result = validateContactRequest(validRequest());
 

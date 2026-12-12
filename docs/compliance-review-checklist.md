@@ -12,6 +12,23 @@ only the seven South Jersey counties as service areas. There is no active
 current-site compliance remediation. Quarterly reviews and review of any future
 feature remain ongoing safeguards, not open launch blockers.
 
+## December 11 regional site review
+
+Arthur authorized the site improvements and deployment together. The release
+retains the existing brokerage and fair housing disclosures. No new broker
+or legal certification is recorded. The [source review](community-profile-drafts.md#december-11-2026-expanded-detail-review)
+documents the Census corrections, dated state averages and omitted estimates.
+Verify school assignments for a particular address with the responsible
+district. The Cherry Hill example has its own check date separate from the
+guide review date. The transit project remains described as proposed.
+
+Inquiries require a valid way to reply. The newsletter checkbox remains
+optional and unchecked, and requires an email address when selected. A
+confirmation request alone never establishes a subscription. The new sample
+quotes the December 8 letter about Glassboro, with attribution and the
+qualification about additional approvals. The [release checklist](project-todo.md#owner-selected-december-11-site-review)
+records scope and links to form verification guidance.
+
 ## December 10 Inquiry Newsletter Opt-In
 
 Arthur approved adding a separate, optional checkbox to the Contact form on

@@ -52,11 +52,48 @@ describe("community profile restoration", () => {
     expect(townSections.every((section) => (
       section.blocks.some((block) => block.text.startsWith("Population:"))
       && section.blocks.some((block) => block.text.startsWith("Government:"))
-      && section.blocks.some((block) => block.text.startsWith("Schools (2025 site snapshot):"))
+      && section.blocks.some((block) => /^Schools: .*address.*grade.*school year/.test(block.text))
     ))).toBe(true);
     expect(townSections.filter((section) => (
       section.blocks.some((block) => block.text.startsWith("Parks & Recreation:"))
     )).length).toBeGreaterThan(145);
+  });
+
+  it("uses standard Census counts, distinct municipal figures and dated state averages", () => {
+    const details = (name: string) => townSections.find((section) => section.blocks[0].text === name)!
+      .blocks.filter((block) => block.tag === "P").slice(1).map((block) => block.text).join("\n");
+    expect(details("New Hanover Township")).toContain("Population: 6,367 (2020 Census)");
+    expect(details("Bridgeton")).toContain("Population: 27,263 (2020 Census)");
+    expect(details("Maurice River Township")).toContain("Population: 6,218 (2020 Census)");
+    expect(details("Cherry Hill")).toMatch(/Population: 74,553 .*2020 Census/);
+    expect(details("Cherry Hill")).toMatch(/Average sale price: \$460,635.*719 sales.*2025/);
+    expect(details("Cherry Hill")).toMatch(/Average tax bill: \$9,869.*2025/);
+    expect(details("Corbin City")).not.toContain("Average sale price:");
+    expect(details("Audubon and Audubon Park")).toMatch(/Audubon.*8,707.*Audubon Park.*991/);
+    expect(details("Audubon and Audubon Park")).not.toContain("$0");
+    expect(details("Berlin Borough and Berlin Township")).toMatch(/Berlin Borough.*7,489.*Berlin Township.*5,867/);
+    expect(details("Berlin Borough and Berlin Township")).toMatch(/Berlin Borough.*\$413,823.*Berlin Township.*\$416,569/);
+    expect(details("Pine Hill (including the former Pine Valley Borough)")).toMatch(/Pine Hill.*10,743.*Pine Valley.*21/);
+  });
+
+  it("backs all expanded cards with official sources and removes duplicated or unsupported snapshots", () => {
+    for (const section of townSections) {
+      const fields = section.blocks.slice(2).filter((block) => block.tag === "P").map((block) => block.text);
+      const labels = fields.map((text) => text.split(":")[0]);
+      const bodies = fields.map((text) => text.slice(text.indexOf(":") + 1).trim().toLowerCase());
+      expect(new Set(labels).size).toBe(labels.length);
+      expect(new Set(bodies).size).toBe(bodies.length);
+      expect(fields.join(" ")).not.toMatch(/\b(?:unknown|top-rated|highly rated|hidden gem|best|ideal|charming|vibrant|easy access|minutes? (?:to|from)|site snapshot|median sold price)\b/i);
+      const sources = section.blocks.filter((block) => block.tag === "SOURCE" && block.accessed === "2026-12-11");
+      const links = sources.map((block) => block.href);
+      expect(links).toContainEqual(expect.stringMatching(/\/MCD%200_All\.pdf#page=\d+$/));
+      expect(links).toContainEqual(expect.stringMatching(/\/2025AvgResStat\.pdf#page=\d+$/));
+      expect(links).toContain("https://www.nj.gov/education/doedata/");
+    }
+  });
+
+  it("identifies the Absecon photo without a truncated description", () => {
+    expect(townSections.find(s => s.blocks[0]?.text === "Absecon")?.images[0].alt).toContain("Jonathan Pitney House");
   });
 
   it("replaces the stale Pine Valley card title", () => {

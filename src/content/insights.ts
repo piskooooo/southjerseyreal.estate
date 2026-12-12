@@ -6,6 +6,7 @@ import { gclGuide, gclGuidePath } from "./gclGuide";
 import { deptfordMallArticle, deptfordMallArticlePath } from "./deptfordMallArticle";
 
 export type InsightCard = {
+  storyDate?: string;
   category: string;
   href: string;
   reviewedDate: string;
@@ -53,8 +54,8 @@ const arthurByline = "Arthur Pisko Jr.";
 
 export const insightIndex: InsightIndexContent = {
   eyebrow: "Real estate guidance",
-  title: "South Jersey Real Estate Guides",
-  introduction: "Practical, sourced guides for buying, selling, and researching property. South Jersey is the focus, and Arthur works with clients throughout New Jersey. Each guide shows when its underlying information was last substantively reviewed.",
+  title: "Guides & Local Stories",
+  introduction: "Find a town story, compare buyer and seller checklists or learn how to research a South Jersey property.",
   articles: [
     {
       category: "Buying",
@@ -88,7 +89,7 @@ export const insightIndex: InsightIndexContent = {
       category: "Buying and evaluating",
       href: "/insights/municipal-records-permits-and-zoning",
       reviewedDate: newGuideDate,
-      summary: "A practical way to use municipal records, permits, certificates, zoning information, and official contacts in a home search.",
+      summary: "A Cherry Hill example shows how to check the permit history of an existing deck and ask about zoning for a new shed.",
       title: "Using Municipal Records, Permits, and Zoning Information in a Home Search",
     },
     {
@@ -121,6 +122,7 @@ export const insightIndex: InsightIndexContent = {
     },
     {
       category: gclGuide.category,
+      storyDate: gclGuide.publishedDate,
       href: gclGuidePath,
       reviewedDate: gclGuide.reviewedDate,
       summary: gclGuide.summary,
@@ -128,6 +130,7 @@ export const insightIndex: InsightIndexContent = {
     },
     {
       category: deptfordMallArticle.category,
+      storyDate: deptfordMallArticle.publishedDate,
       href: deptfordMallArticlePath,
       reviewedDate: deptfordMallArticle.reviewedDate,
       summary: deptfordMallArticle.summary,
@@ -174,7 +177,7 @@ export const insightArticles: Record<string, InsightArticleContent> = {
         ],
       },
       {
-        heading: "Treat an offer as a package of terms",
+        heading: "What goes into an offer besides price?",
         paragraphs: [
           "Price matters, but so do the deposit, financing terms, inspection provisions, appraisal language, included property, closing target, and deadlines. The right structure depends on the property, the market, and your tolerance for risk.",
           "A real-estate licensee can explain market practice and prepare or present an offer within the scope of the licensee's role. Questions about legal consequences or contract language belong with a New Jersey attorney.",
@@ -186,7 +189,7 @@ export const insightArticles: Record<string, InsightArticleContent> = {
         ],
       },
       {
-        heading: "Use due diligence to test your assumptions",
+        heading: "What should I check after my offer is accepted?",
         paragraphs: [
           "After an offer is accepted, the work usually shifts toward inspections, title and survey questions, financing, insurance, appraisal, and review of available property and municipal information. These activities answer different questions and should not be treated as substitutes for one another.",
           "Keep a single transaction calendar and raise concerns promptly. Contract rights and response periods can be time-sensitive, so confirm the applicable dates with the professionals responsible for them.",
@@ -245,7 +248,7 @@ export const insightArticles: Record<string, InsightArticleContent> = {
         ],
       },
       {
-        heading: "Address disclosures as a document project",
+        heading: "What records should I gather before selling?",
         paragraphs: [
           "New Jersey's current Seller's Property Condition Disclosure Statement asks detailed questions about the property and includes flood-risk information. NJDEP states that sellers must provide specified flood-risk disclosures before a purchaser becomes obligated under a purchase contract.",
           "For most housing built before 1978, federal rules also require disclosure of known lead-based paint information and available records before the contract is signed, along with the required lead information materials. Use the current forms supplied for the transaction and direct legal questions to an attorney.",
@@ -257,7 +260,7 @@ export const insightArticles: Record<string, InsightArticleContent> = {
         ],
       },
       {
-        heading: "Choose repairs deliberately",
+        heading: "Which repairs are worth making before I list?",
         paragraphs: [
           "Separate safety or active-maintenance concerns from ordinary wear and cosmetic preferences. Obtain qualified opinions where a condition is outside your knowledge, and keep estimates and completed-work documentation together.",
           "A repair may improve presentation without returning its full cost, while leaving a condition unresolved may affect buyer interest, inspections, negotiations, or insurability. Discuss the options and likely market response without relying on promised-return claims.",
@@ -364,7 +367,7 @@ export const insightArticles: Record<string, InsightArticleContent> = {
         ],
       },
       {
-        heading: "Reconcile recurring costs with the property's condition",
+        heading: "What will it cost to own and maintain this home?",
         paragraphs: [
           "Combine the available tax information with insurance estimates, association charges, utilities, private well or septic responsibilities, maintenance needs, and anticipated capital work. Historical costs may not predict what a new owner will pay.",
           "Keep a short research log listing the source, date checked, open question, and person responsible for answering it. That makes it easier to distinguish verified records from assumptions as contract deadlines approach.",
@@ -437,7 +440,7 @@ export const insightArticles: Record<string, InsightArticleContent> = {
         ],
       },
       {
-        heading: "Evaluate repair and credit choices on their actual terms",
+        heading: "Should I ask for repairs or a credit?",
         paragraphs: [
           "A repair request, credit, price change, or decision to proceed as-is can each carry different practical and contractual consequences. The right choice depends on evidence, timing, financing, insurance, and your own plan for the property—not on a generic rule about what a seller should do.",
           "When work is proposed, clarify who will perform it, what is included, whether permits or approvals may be needed, how completion will be documented, and how the agreement will be reflected in the transaction. Questions about contract language or legal consequences belong with a New Jersey attorney.",
@@ -468,7 +471,7 @@ export const insightArticles: Record<string, InsightArticleContent> = {
     publishedDate: newGuideDate,
     readingTime: "7 minute read",
     reviewedDate: newGuideDate,
-    summary: "Municipal records can turn broad listing questions into focused parcel questions about permits, zoning, certificates, and intended uses.",
+    summary: "Was the deck permitted? Could you add a shed? Follow a Cherry Hill example to see which municipal records to check and what to ask the zoning office.",
     title: "Using Municipal Records, Permits, and Zoning Information in a Home Search",
     sections: [
       {
@@ -484,7 +487,7 @@ export const insightArticles: Record<string, InsightArticleContent> = {
         ],
       },
       {
-        heading: "Read zoning information as a prompt for questions",
+        heading: "What should I ask the zoning office?",
         paragraphs: [
           "A zoning map identifies a district; it does not by itself establish every permitted use, dimension, approval, or nonconforming status for a parcel. Read the applicable ordinance and ask the zoning office focused questions about the use or project you are considering.",
           "This is especially important before relying on plans for an addition, accessory dwelling, home business, rental, subdivision, livestock, parking change, or other use. A nearby property's appearance or an online summary is not a determination for the property you are evaluating.",
@@ -652,7 +655,7 @@ export const insightArticles: Record<string, InsightArticleContent> = {
         ],
       },
       {
-        heading: "Match the ownership plan to the property's realities",
+        heading: "Can I rent out the home or use it seasonally?",
         paragraphs: [
           "Seasonal use, rental plans, association rules, maintenance responsibilities, access, utilities, and storm preparation can all affect how a property functions. Verify local and association rules directly before relying on a potential use or income assumption.",
           "Build a property-specific file that combines recurring costs, condition, documents, risk questions, and deadlines. That record supports a more careful decision than any broad claim about the shore market.",
@@ -699,7 +702,7 @@ export const insightArticles: Record<string, InsightArticleContent> = {
         ],
       },
       {
-        heading: "Treat private wells as a water-quality question",
+        heading: "What do the well water tests show?",
         paragraphs: [
           "New Jersey's Private Well Testing Act establishes consumer-information requirements for certain property sales and leases involving potable wells. Review the actual untreated-water test results, their date, the laboratory information, and any treatment system rather than relying on a general statement about water quality in an area.",
           "The test record does not replace a discussion of the well's location, construction, capacity, maintenance, treatment, or the questions raised by a result. Direct interpretation and remediation questions to qualified professionals and the responsible health or environmental authorities.",
@@ -723,7 +726,7 @@ export const insightArticles: Record<string, InsightArticleContent> = {
         ],
       },
       {
-        heading: "Screen land-use and environmental questions without assuming the answer",
+        heading: "What restrictions might affect my plans for the land?",
         paragraphs: [
           "Wetlands, flood areas, preserved land, Pinelands context, agricultural restrictions, easements, and other mapped resources can affect a project's questions and approvals. Use official mapping and planning resources to identify what needs further investigation, not to make a final determination yourself.",
           "For properties in or near the Pinelands or other regulated areas, review the responsible agency's current resources and contact the appropriate office before relying on development potential. Title, survey, engineering, legal, and permit questions each require their own competent source.",

@@ -1,3 +1,4 @@
+import { Fragment, type ReactNode } from "react";
 import type { ContentBlock } from "../content/types";
 import { trackLinkClick } from "../analytics";
 import { compliance } from "../content/compliance";
@@ -10,6 +11,7 @@ type BlocksProps = {
   navigate?: (path: string) => void;
   headingLevel?: "default" | "compact";
   promoteFirstHeading?: boolean;
+  afterPageHeading?: ReactNode;
   demoteHeadings?: boolean;
 };
 
@@ -26,6 +28,8 @@ const cleanHref = (href?: string) => href || "";
 const fieldLabels = new Set([
   "Population",
   "Government",
+  "Average tax bill",
+  "Average sale price",
   "Services",
   "Schools",
   "Parks & Recreation",
@@ -214,6 +218,7 @@ export function Blocks({
   navigate,
   headingLevel = "default",
   promoteFirstHeading = false,
+  afterPageHeading,
   demoteHeadings = false,
 }: BlocksProps) {
   const hasPageHeading = blocks.some((block) => block.tag === "H1");
@@ -230,20 +235,17 @@ export function Blocks({
           if (demoteHeadings) {
             return <h2 key={key} className={headingLevel === "compact" ? "compact-heading" : undefined}>{block.text}</h2>;
           }
-          return <h1 key={key}>{block.text}</h1>;
+          return <Fragment key={key}><h1>{block.text}</h1>{afterPageHeading}</Fragment>;
         }
 
+        if (index === firstHeadingIndex) {
+          return <Fragment key={key}><h1 className={headingLevel === "compact" ? "compact-heading" : undefined}>{block.text}</h1>{afterPageHeading}</Fragment>;
+        }
         if (block.tag === "H2") {
-          if (index === firstHeadingIndex) {
-            return <h1 key={key} className={headingLevel === "compact" ? "compact-heading" : undefined}>{block.text}</h1>;
-          }
           return headingLevel === "compact" ? <h2 key={key} className="compact-heading">{block.text}</h2> : <h2 key={key}>{block.text}</h2>;
         }
 
         if (block.tag === "H3") {
-          if (index === firstHeadingIndex) {
-            return <h1 key={key} className={headingLevel === "compact" ? "compact-heading" : undefined}>{block.text}</h1>;
-          }
           return <h3 key={key}>{block.text}</h3>;
         }
 

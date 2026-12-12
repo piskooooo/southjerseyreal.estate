@@ -80,7 +80,10 @@ async function expectCompleteContent(page: Page, path: string) {
     sources: article.sources.filter((source) => source.tag === "SOURCE").map((source) => ({
       title: source.text, href: new URL(source.href!).href, accessed: `Accessed ${source.accessed}.`,
     })),
-    related: article.relatedLinks,
+    related: article.relatedLinks.map(link => link.href === "/contact"
+      ? { ...link, href: "/contact?topic=" + (path.includes("preparing-to-sell") ? "sell"
+        : path.includes("working-with-a-real-estate-agent") ? "both" : path.includes("glassboro-camden") ? "question" : "buy") }
+      : link),
   });
   expect(sections.map(({ anchor: _anchor, ...section }) => section)).toEqual(
     article.sections.map(({ heading, paragraphs, checklist }) => ({ heading, paragraphs, checklist })),

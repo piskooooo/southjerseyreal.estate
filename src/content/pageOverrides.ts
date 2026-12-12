@@ -19,10 +19,10 @@ const homeActionBlocks: ContentBlock[] = [
   { tag: "H2", text: "Buying or selling in South Jersey?" },
   {
     tag: "P",
-    text: "Arthur Pisko Jr., a South Jersey REALTOR® with local roots, helps residential buyers and sellers understand the process, organize property-specific questions, and plan their next steps.",
+    text: "Which nearby sales help you price your home? What should you ask before making an offer? I can help you compare properties, prepare for a sale or work through a specific address.",
   },
   { tag: "A", text: "Read Buyer and Seller Guides", href: "/insights" },
-  { tag: "A", text: "Contact Arthur", href: "/contact" },
+  { tag: "A", text: "Ask about a property", href: "/contact" },
 ];
 
 const actionSection = (id: string) => ({
@@ -90,9 +90,9 @@ const connectHubSections = [
   },
   {
     id: "connect-insights",
-    title: "Insights",
-    description: "Read sourced, evergreen guides to buying, selling, and researching property in New Jersey and South Jersey.",
-    label: "Browse Insights",
+    title: "Guides & Local Stories",
+    description: "Read South Jersey stories and guides to buying, selling and researching a home.",
+    label: "Browse Guides & Local Stories",
     href: "/insights",
   },
   {
@@ -152,7 +152,7 @@ export const pageOverrides: SitePage[] = [
           { tag: "H1", text: "South Jersey Real Estate" },
           {
             tag: "P",
-            text: "Welcome to South Jersey Real Estate, a local guide to communities, real estate information, and practical buyer and seller resources across the region.",
+            text: "Explore the towns of South Jersey, research a property, or get ready to buy or sell a home.",
           },
         ],
         images: [
@@ -168,13 +168,11 @@ export const pageOverrides: SitePage[] = [
           { tag: "H2", text: "South Jersey" },
           {
             tag: "P",
-            text: "From Delaware River towns and established suburbs to farmland, the Pine Barrens, Delaware Bay, and the Atlantic shore, South Jersey changes considerably from county to county.",
+            text: "I'm Arthur Pisko Jr. I grew up in Deptford and built this resource to help people understand the communities and real estate market across South Jersey.",
           },
-          {
-            tag: "P",
-            text: "Explore local real estate, housing snapshots, schools, parks, transportation, shopping, dining, and the character of communities throughout the region.",
-          },
-          { tag: "A", text: "Explore Counties", href: "/counties" },
+          { tag: "A", text: "Find a Town", href: "/counties" },
+          { tag: "A", text: "Buyer & Seller Guides", href: "/insights" },
+          { tag: "A", text: "Contact Arthur", href: "/contact" },
         ],
         images: [
           {

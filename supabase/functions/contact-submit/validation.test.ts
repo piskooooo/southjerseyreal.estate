@@ -48,8 +48,34 @@ describe("validateContactRequest", () => {
       .toMatchObject({ ok: true, spam: false, value: { email: email ?? null, phone } });
   });
 
-  it.each(["https://southjerseyreal.estate", "https://arthurpisko.realtor.example", undefined])(
-    "requires both methods outside the personal site (%s)",
+  it.each([
+    "https://southjerseyreal.estate", "https://www.southjerseyreal.estate",
+    "https://southjerseyreal-estate.pages.dev", "http://localhost:5173", "http://127.0.0.1:5173",
+  ])("accepts either valid method from a regional form at %s", (origin) => {
+    expect(validateContactRequest(validRequest({ email: " " }), origin))
+      .toMatchObject({ ok: true, value: { email: null, phone: "856-555-0100", newsletterOptIn: false } });
+    expect(validateContactRequest(validRequest({ phone: undefined, newsletterOptIn: true }), origin))
+      .toMatchObject({ ok: true, value: { email: "test@example.com", phone: null, newsletterOptIn: true } });
+    expect(validateContactRequest(validRequest({ email: "", newsletterOptIn: true }), origin))
+      .toEqual({ ok: false, code: "invalid_email" });
+  });
+
+  it.each([
+    { email: null, phone: " ", code: "missing_contact" },
+    { email: "invalid", phone: "856-555-0100", code: "invalid_email" },
+    { email: null, phone: "n/a", code: "invalid_phone" },
+    { email: "a@example.com", phone: "123", code: "invalid_phone" },
+    { email: "a@example.com", phone: true, code: "invalid_phone" },
+  ])("rejects missing or invalid regional contact details %#", ({ email, phone, code }) => {
+    expect(validateContactRequest(validRequest({ email, phone }), "https://southjerseyreal.estate"))
+      .toEqual({ ok: false, code });
+  });
+
+  it.each([
+    "https://southjerseyreal.estate.example", "https://arthurpisko.realtor.example",
+    "http://localhost:9999", undefined,
+  ])(
+    "requires both methods outside the recognized sites (%s)",
     (origin) => {
       expect(validateContactRequest(validRequest({ email: "", sourceOrigin: personal }), origin))
         .toEqual({ ok: false, code: "invalid_email" });

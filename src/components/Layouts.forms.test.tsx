@@ -51,9 +51,9 @@ async function completeTurnstile(token: string) {
 describe("public cloud forms", () => {
   it("shows a dated newsletter excerpt without requiring signup", () => {
     render(<NewsletterPage navigate={vi.fn()} />);
-    expect(screen.getByRole("heading", { name: "A taste of the newsletter" })).toBeVisible();
-    expect(screen.getByText("Excerpt · October 20, 2026")).toBeVisible();
-    expect(screen.getByText(/For buyers, compare the full payment/)).toBeVisible();
+    expect(screen.getByRole("heading", { name: /Glassboro approves/ })).toBeVisible();
+    expect(screen.getByText("Excerpt · December 8, 2026")).toBeVisible();
+    expect(screen.getByText(/42 Freeway reported/)).toBeVisible();
     expect(screen.getByRole("textbox", { name: /Email/ })).toHaveValue("");
     expect(fetch).not.toHaveBeenCalled();
   });
@@ -155,8 +155,14 @@ describe("public cloud forms", () => {
     const newsletter = screen.getByRole("checkbox", { name: /also send me the weekly south jersey real estate newsletter/i });
     const submit = screen.getByRole("button", { name: "Send Message" });
 
-    for (const control of [firstName, lastName, email, phone, message]) {
+    for (const control of [firstName, lastName, message]) {
       expect(control).toBeRequired();
+    }
+    expect(email).not.toBeRequired();
+    expect(phone).not.toBeRequired();
+    expect(screen.getByRole("group", { name: /How should I reply/i })).toBeVisible();
+    for (const control of [email, phone]) {
+      expect(control).toHaveAccessibleDescription(/email address or phone number/i);
     }
     expect(newsletter).not.toBeRequired();
     expect(newsletter).not.toBeChecked();
@@ -194,8 +200,80 @@ describe("public cloud forms", () => {
       turnstileToken: "contact-test-token",
     });
     expect(newsletter).not.toBeChecked();
+    expect(email).not.toBeRequired();
     expect(submit).toBeDisabled();
     expect(fakeTurnstile.reset).toHaveBeenCalled();
+  });
+
+  it.each([
+    ["sell", "Sell a home"], ["buy", "Buy a home"], ["both", "Buy and sell"],
+    ["question", "Property or real estate question"], ["providers", "Provider directory inquiry"],
+    ["advertising", "Advertising inquiry"], ["unknown", ""], ["constructor", ""],
+  ])("preselects only a recognized contact topic for %s", (topic, expected) => {
+    window.history.replaceState({}, "", "/contact?topic=" + topic);
+    render(<ContactPage page={contactPage} navigate={vi.fn()} />);
+    expect(screen.getByRole("combobox")).toHaveValue(expected);
+  });
+
+  it("updates the topic on contact history navigation while preserving the inquiry", async () => {
+    const user = userEvent.setup();
+    window.history.replaceState({}, "", "/contact?topic=sell");
+    render(<ContactPage page={contactPage} navigate={vi.fn()} />);
+    const message = screen.getByRole("textbox", { name: /Message/ });
+    await user.type(message, "Test inquiry");
+    await user.selectOptions(screen.getByRole("combobox"), "Buy and sell");
+    expect(screen.getByRole("combobox")).toHaveValue("Buy and sell");
+    window.history.replaceState({}, "", "/contact?topic=buy");
+    act(() => { window.dispatchEvent(new PopStateEvent("popstate")); });
+    expect(screen.getByRole("combobox")).toHaveValue("Buy a home");
+    expect(message).toHaveValue("Test inquiry");
+  });
+
+  it.each(["email", "phone"])("validates locally and submits with only %s", async (method) => {
+    const user = userEvent.setup();
+    vi.mocked(fetch).mockResolvedValue(jsonResponse({ ok: true, message: "Inquiry received." }));
+    window.history.replaceState({}, "", "/contact?topic=buy");
+    render(<ContactPage page={contactPage} navigate={vi.fn()} />);
+    await user.type(screen.getByRole("textbox", { name: /First Name/ }), "Test");
+    await user.type(screen.getByRole("textbox", { name: /Last Name/ }), "Visitor");
+    await user.type(screen.getByRole("textbox", { name: /Message/ }), "Test inquiry");
+    const email = screen.getByRole("textbox", { name: /Email/ });
+    const phone = screen.getByRole("textbox", { name: /Phone/ });
+    const newsletter = screen.getByRole("checkbox");
+    const submit = screen.getByRole("button", { name: "Send Message" });
+    await completeTurnstile("valid-token");
+    await user.click(submit);
+    expect(screen.getByRole("alert")).toHaveTextContent(/email address or phone number/i);
+    expect(email).toHaveFocus();
+    await user.type(phone, "555");
+    await user.click(submit);
+    expect(screen.getByRole("alert")).toHaveTextContent(/7 to 15 digits/i);
+    expect(phone).toHaveFocus();
+    await user.clear(phone);
+    if (method === "email") {
+      await user.type(email, "visitor@example.com");
+    } else {
+      await user.type(phone, "856-555-0100");
+      await user.click(newsletter);
+      expect(email).toBeRequired();
+      await user.click(submit);
+      await user.click(newsletter);
+      expect(email).not.toBeRequired();
+    }
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(fakeTurnstile.reset).not.toHaveBeenCalled();
+    await user.click(submit);
+    expect(await screen.findByText("Inquiry received.")).toHaveAttribute("role", "status");
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body))).toMatchObject({
+      email: method === "email" ? "visitor@example.com" : "",
+      phone: method === "phone" ? "856-555-0100" : "",
+      newsletterOptIn: false,
+      interest: "Buy a home",
+      sourcePath: "/contact?topic=buy",
+      turnstileToken: "valid-token",
+    });
   });
 
   it("renders the double-opt-in confirmation state from the redirect URL", () => {

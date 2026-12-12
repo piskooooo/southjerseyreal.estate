@@ -52,6 +52,20 @@ describe("navigation destinations", () => {
     expect(addedDestination).toHaveValue("/insights");
   });
 
+  it("allows publication dates on existing and added stories when the first article is evergreen", async () => {
+    const user = userEvent.setup();
+    render(<EditorHarness initialRecord={seedContentRecord("/insights")} />);
+    const articles = screen.getByRole("heading", { name: "Articles" }).closest("section")!;
+    await user.click(within(articles).getByRole("button", { name: "Add" }));
+    const fields = within(articles).getAllByLabelText("Story Date");
+    expect(fields).toHaveLength(12);
+    expect(fields[0]).toHaveValue("");
+    const added = fields.at(-1)!;
+    expect(added).toHaveValue("");
+    await user.type(added, "2026-12-11");
+    expect(added).toHaveValue("2026-12-11");
+  });
+
   it("keeps the page identity and index migration marker out of the editor", () => {
     const { container } = render(<EditorHarness initialRecord={seedContentRecord("/insights")} />);
     expect(container.querySelector("#site-content-page-path")).toBeNull();

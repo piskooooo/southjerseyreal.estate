@@ -88,8 +88,8 @@ export const gclGuide: InsightArticleContent = {
   relatedLinks: [
     { label: "Research a South Jersey property", href: "/insights/researching-a-south-jersey-property" },
     { label: "Check municipal records, permits, and zoning", href: "/insights/municipal-records-permits-and-zoning" },
-    { label: "Explore Gloucester County", href: "/gloucester-county" },
-    { label: "Explore Camden County", href: "/camden-county" },
+    { label: "Explore Glassboro in Gloucester County", href: "/gloucester-county#glassboro" },
+    { label: "Explore Camden City in Camden County", href: "/camden-county#camden-city" },
     { label: "Contact Arthur", href: "/contact" },
   ],
 };

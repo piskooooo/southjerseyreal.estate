@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Search } from "lucide-react";
-import { newsletterSample } from "../content/auditContent";
+import { municipalExample, municipalGuidePath, newsletterSample } from "../content/auditContent";
 import { trackCommunityProfileOpen, trackFormSuccess, trackLinkClick } from "../analytics";
 import { shouldHandleInternalNavigation } from "../internalNavigation";
 import { getCommunityAnalyticsId } from "../content/communityAnalytics";
@@ -10,6 +10,7 @@ import {
   areCloudFormsConfigured,
   CONTACT_TURNSTILE_ACTION,
   contactErrorMessage,
+  contactReplyError,
   NEWSLETTER_TURNSTILE_ACTION,
   newsletterErrorMessage,
   submitContactInquiry,
@@ -18,6 +19,7 @@ import {
 } from "../cloudForms";
 import type { ComparisonGuide } from "../content/comparisonGuides";
 import { compliance } from "../content/compliance";
+import { contactTopics, inquiryHref } from "../content/contactTopics";
 import type { InsightArticleContent, InsightIndexContent } from "../content/insights";
 import { siteUrl } from "../content/seo";
 import type { ResourcePage } from "../content/resourcePages";
@@ -57,7 +59,7 @@ const DEFAULT_NEWSLETTER_CONTENT: NewsletterContent = {
   sample: newsletterSample,
   eyebrow: "South Jersey market updates",
   heading: "Newsletter",
-  introduction: "A weekly real estate email for South New Jersey homeowners, buyers, and locals who want to keep an eye on the market without digging through scattered reports.",
+  introduction: "Get one email a week about South Jersey homes, local development and the housing market.",
   topics: ["Local housing trends", "County and town notes", "Buyer and seller tips", "New county and town pages"],
   note: "No spam. No daily blast. Just useful local notes focused on South Jersey once a week.",
   confirmationMessage: "Your email is confirmed. Welcome to the newsletter.",
@@ -104,8 +106,36 @@ function ActionSection({ section, navigate }: { section: PageSection; navigate: 
   );
 }
 
+const corridorTowns = new Set(["camden-city", "gloucester-city", "woodbury", "woodbury-heights-borough", "mantua-township", "pitman", "glassboro"]);
+
+export function TownResources({ townId, navigate }: { townId?: string; navigate?: PageProps["navigate"] }) {
+  if (!townId) return null;
+  const link = (href: string, label: string) => navigate
+    ? <InsightLink href={href} label={label} navigate={navigate} source="town_resources" />
+    : <a href={href}>{label}</a>;
+  if (townId === "millville") return (
+    <div className="town-resources">
+      <p>Buying or selling a home in Millville? Arthur Pisko Jr. can help you compare recent sales or look into a specific property.</p>
+      {link("/contact?topic=question", "Contact Arthur about a Millville home")}
+      {link(municipalGuidePath, "How to check local permits and zoning")}
+      {link("/insights/working-with-a-real-estate-agent-in-new-jersey", "Working with a real estate agent in New Jersey")}
+    </div>
+  );
+  if (townId === "deptford-township") return <p className="town-resources">
+    {link("/insights/before-deptford-mall", "Before Deptford Mall, There Was Farmland")}
+  </p>;
+  if (townId === "cherry-hill") return <p className="town-resources">
+    {link(`${municipalGuidePath}#${insightSectionId(municipalExample.heading, 0)}`, "Check deck permits and shed zoning in Cherry Hill")}
+  </p>;
+  if (corridorTowns.has(townId)) return <p className="town-resources">
+    {link("/insights/glassboro-camden-line", "See proposed Glassboro–Camden Line stations and route map")}
+  </p>;
+  return null;
+}
+
 function TownCard({
   className = "",
+  townId,
   expanded,
   index,
   masterPlans,
@@ -114,6 +144,7 @@ function TownCard({
   section,
 }: {
   className?: string;
+  townId?: string;
   expanded: boolean;
   index: number;
   masterPlans?: CountyMasterPlans;
@@ -182,15 +213,6 @@ function TownCard({
         ) : null}
         {hasDetails ? (
           <>
-            <div id={detailsId} className="town-card-details" hidden={!expanded}>
-              {masterPlanLink}
-              {masterPlanLink ? (
-                <div className="town-card-detail-grid">
-                  {profileDetails}
-                  {sourceDetails}
-                </div>
-              ) : profileDetails}
-            </div>
             <button
               type="button"
               className="town-card-indicator"
@@ -204,6 +226,16 @@ function TownCard({
             >
               {expanded ? "Collapse" : "Expand"}
             </button>
+            <div id={detailsId} className="town-card-details" hidden={!expanded}>
+              {masterPlanLink}
+              <TownResources townId={townId} navigate={navigate} />
+              {masterPlanLink ? (
+                <div className="town-card-detail-grid">
+                  {profileDetails}
+                  {sourceDetails}
+                </div>
+              ) : profileDetails}
+            </div>
           </>
         ) : masterPlanLink}
       </div>
@@ -398,7 +430,14 @@ function TownGrid({
           </div>
         )}
       </div>
-      <div className="town-card-grid">
+      <div className="town-card-grid" onFocus={event => {
+        const target = event.target;
+        if (!target.matches("a, button")) return;
+        // Browsers may regard a control behind the sticky bars as already visible.
+        if (target.getBoundingClientRect().top < (toolbar.current?.getBoundingClientRect().bottom ?? 0)) {
+          target.scrollIntoView({ block: "start", behavior: "instant" });
+        }
+      }}>
         {rows.map((row, rowIndex) => {
           const expandedInRow = row.filter(({ key }) => expandedCards.has(key));
           const singleExpanded = expandedInRow.length === 1 ? expandedInRow[0] : undefined;
@@ -415,6 +454,7 @@ function TownGrid({
                 return (
                   <TownCard
                     key={key}
+                    townId={getCommunityAnalyticsId(countyPath, section.id)}
                     expanded={expanded}
                     section={section}
                     index={index}
@@ -503,6 +543,27 @@ function InsightLink({
   );
 }
 
+export function LatestStories({ entries, navigate }: { entries: InsightIndexContent["articles"]; navigate?: PageProps["navigate"] }) {
+  const latest = entries.filter(card => card.storyDate && /^\d{4}-\d{2}-\d{2}$/.test(card.storyDate))
+    .sort((a, b) => b.storyDate!.localeCompare(a.storyDate!)).slice(0, 2);
+  if (!latest.length) return null;
+  return (
+    <section className="section latest-stories" aria-labelledby="latest-stories-heading">
+      <h2 id="latest-stories-heading">Latest from South Jersey</h2>
+      <div>
+        {latest.map(story => (
+          <article key={story.href}>
+            <time dateTime={story.storyDate}>{formatInsightDate(story.storyDate!)}</time>
+            <h3>{navigate
+              ? <InsightLink href={story.href} label={story.title} navigate={navigate} source="latest_stories" />
+              : <a href={story.href}>{story.title}</a>}</h3>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 const GUIDE_QUERY_KEY = "sjreGuideFinderQuery";
 const readGuideQuery = () => {
   try {
@@ -568,7 +629,8 @@ export function InsightsIndexPage({
         <p>{content.introduction}</p>
       </section>
 
-      <section className="section insights-directory" aria-label="Insight articles">
+      {!query.trim() && <LatestStories entries={content.articles} navigate={navigate} />}
+      <section className="section insights-directory" aria-label="Guides and stories">
         {searchEntries && (
           <div className="guide-finder" role="search" aria-label="Guide library">
             <label htmlFor="guide-finder-query">Find a guide</label>
@@ -664,6 +726,8 @@ export function InsightArticlePage({
   onPrint?: () => void;
 }) {
   if (!article) return <NotFoundPage navigate={navigate} />;
+  const exampleIndex = article.sections.findIndex(section => section.heading === municipalExample.heading
+    && section.paragraphs.includes(municipalExample.paragraphs[0]));
 
   return (
     <article className="insight-article-page">
@@ -672,7 +736,7 @@ export function InsightArticlePage({
         <InsightLink
           className="insight-back-link"
           href="/insights"
-          label="Insights"
+          label="Guides & Local Stories"
           navigate={navigate}
           source="insight_article"
         />
@@ -683,7 +747,8 @@ export function InsightArticlePage({
           <span>By {article.author}</span>
           <span>{article.category}</span>
           <span>{article.readingTime}</span>
-          <span>Reviewed <time dateTime={article.reviewedDate}>{formatInsightDate(article.reviewedDate)}</time></span>
+          <span>{exampleIndex >= 0 ? "Full guide reviewed" : "Reviewed"} <time dateTime={article.reviewedDate}>{formatInsightDate(article.reviewedDate)}</time></span>
+          {exampleIndex >= 0 && <a href={`#${insightSectionId(municipalExample.heading, exampleIndex)}`}>Cherry Hill example checked October 30, 2026</a>}
           {onPrint && (
             <button className="insight-print-action" type="button" onClick={onPrint}>
               Print / save PDF
@@ -743,7 +808,7 @@ export function InsightArticlePage({
             {article.relatedLinks.map((link) => (
               <InsightLink
                 className="button"
-                href={link.href}
+                  href={inquiryHref(link.href, link.label, article.category)}
                 key={link.href}
                 label={link.label}
                 navigate={navigate}
@@ -856,16 +921,17 @@ export function ComparisonGuidePage({ page, guide, navigate }: PageProps & { gui
 function ResourceInternalLink({ resource, navigate }: { resource: ResourcePage; navigate: (path: string) => void }) {
   const link = resource.closingLink;
   if (!link) return null;
+  const href = inquiryHref(link.href, link.label);
 
   return (
     <a
-      href={link.href}
+      href={href}
       className="button"
       onClick={(event) => {
-        trackLinkClick(link.href, link.label, "resource_page");
-        if (link.href.startsWith("/") && shouldHandleInternalNavigation(event)) {
+        trackLinkClick(href, link.label, "resource_page");
+        if (href.startsWith("/") && shouldHandleInternalNavigation(event)) {
           event.preventDefault();
-          navigate(link.href);
+          navigate(href);
         }
       }}
     >
@@ -901,7 +967,8 @@ export function ResourceAccordionPage({ page, resource, navigate }: PageProps & 
                 <span className="guide-panel-icon" aria-hidden="true" />
               </summary>
               <div className="guide-panel-content resource-panel-content">
-                <Blocks blocks={panel.blocks} navigate={navigate} headingLevel="compact" />
+                <Blocks blocks={panel.blocks.map(block => block.tag === "A" && block.href
+                  ? { ...block, href: inquiryHref(block.href, block.text) } : block)} navigate={navigate} headingLevel="compact" />
               </div>
             </details>
           ))}
@@ -994,7 +1061,7 @@ export function AboutPage({
   );
 }
 
-export function HomePage({ page, navigate, theme = "dark" }: PageProps & { theme?: SiteTheme }) {
+export function HomePage({ page, navigate, theme = "dark", entries = [] }: PageProps & { theme?: SiteTheme; entries?: InsightIndexContent["articles"] }) {
   const hero = page.sections.find((section) => section.kind === "hero") || page.sections[0];
   const about = page.sections.find((section) => section.kind === "profile") || page.sections[1];
   const actions = page.sections.find(isActionSection);
@@ -1009,11 +1076,15 @@ export function HomePage({ page, navigate, theme = "dark" }: PageProps & { theme
     <>
       <section className="section hero-section home-welcome-hero">
         <div className="hero-copy">
-          <Blocks blocks={welcomeBlocks} navigate={navigate} promoteFirstHeading />
+          <div>
+            <Blocks blocks={welcomeBlocks.filter(block => block.tag !== "A")} navigate={navigate} promoteFirstHeading />
+            <Blocks className="home-actions" blocks={welcomeBlocks.filter(block => block.tag === "A")} navigate={navigate} />
+          </div>
         </div>
-        {heroImage && <img className="hero-image" {...getResponsiveImageProps(heroImage.src, "hero")} alt={heroImage.alt} decoding="async" />}
+        {heroImage && <div className="hero-photo"><img className="hero-image" {...getResponsiveImageProps(heroImage.src, "hero")} alt={heroImage.alt} decoding="async" /></div>}
       </section>
 
+      <LatestStories entries={entries} navigate={navigate} />
       {about && (
         <section className="section image-copy-section about-teaser home-guidance-teaser">
           {about.images[0] && <img {...getResponsiveImageProps(about.images[0].src, "guidance")} alt={about.images[0].alt} loading="lazy" decoding="async" />}
@@ -1025,6 +1096,28 @@ export function HomePage({ page, navigate, theme = "dark" }: PageProps & { theme
 }
 
 export function CountyPage({ page, navigate, masterPlans }: PageProps & { masterPlans?: CountyMasterPlans }) {
+  const towns = page.sections.map((section, index) => ({ section, index })).filter(({ section, index }) => isTownSection(section, index));
+  const townLinks = towns.length > 0 && (
+    <details className="county-town-links" onKeyDown={event => {
+      if (event.key === "Escape") {
+        event.currentTarget.open = false;
+        event.currentTarget.querySelector("summary")?.focus();
+      }
+    }}>
+      <summary>Browse all {towns.length} communities</summary>
+      <nav aria-label="Jump to a community">
+        {towns.map(({ section, index }) => {
+          const anchor = townSectionAnchor(section, index);
+          return <a href={`#${anchor}`} key={townSectionKey(section, index)} onClick={event => {
+            if (!shouldHandleInternalNavigation(event)) return;
+            const details = event.currentTarget.closest("details");
+            if (details) details.open = false;
+            if (readTownHash() === anchor) window.dispatchEvent(new Event("hashchange"));
+          }}>{section.blocks[0]?.text}</a>;
+        })}
+      </nav>
+    </details>
+  );
   const renderedSections: ReactNode[] = [];
   let townSections: Array<{ section: PageSection; index: number }> = [];
   let supportSections: PageSection[] = [];
@@ -1068,7 +1161,7 @@ export function CountyPage({ page, navigate, masterPlans }: PageProps & { master
         <div className="county-media">
           <img src={section.images[0].src} alt={section.images[0].alt} />
         </div>
-        <Blocks blocks={section.blocks} navigate={navigate} headingLevel="compact" promoteFirstHeading={index === 0} />
+        <Blocks blocks={section.blocks} navigate={navigate} headingLevel="compact" promoteFirstHeading={index === 0} afterPageHeading={index === 0 ? townLinks : null} />
       </section>,
     );
   });
@@ -1134,7 +1227,7 @@ export function HubPage({ page, navigate, townEntries = [], contentResolved = fa
             <article key={section.id || index} className={`hub-card ${section.images.length ? "has-image" : ""}`}>
               {section.images[0] && (
                 <div className="hub-card-media">
-                  <img src={section.images[0].src} alt={section.images[0].alt} />
+                  <img {...getResponsiveImageProps(section.images[0].src, "county-map")} alt={section.images[0].alt} loading="lazy" decoding="async" />
                 </div>
               )}
               <Blocks blocks={section.blocks} navigate={navigate} headingLevel="compact" className="hub-card-body" />
@@ -1177,6 +1270,40 @@ export function NotFoundPage({ navigate }: { navigate: (path: string) => void })
   );
 }
 
+export function NewsletterCopy({ content, isConfirmed = false, detailsOnly = false }: {
+  content: NewsletterContent; isConfirmed?: boolean; detailsOnly?: boolean;
+}) {
+  if (!detailsOnly) return (
+    <div className="newsletter-copy">
+      <p className="section-eyebrow">{content.eyebrow}</p>
+      <h1>{content.heading}</h1>
+      <p>{content.introduction}</p>
+      {isConfirmed && (
+        <p className="newsletter-confirmed" role="status">
+          {content.confirmationMessage}
+        </p>
+      )}
+    </div>
+  );
+  return (
+    <div className="newsletter-copy newsletter-details">
+      <div className="newsletter-feature-list" aria-label="Newsletter topics">
+        {content.topics.map((topic, index) => <span key={`${topic}-${index}`}>{topic}</span>)}
+      </div>
+      <p className="newsletter-note">{content.note}</p>
+      {content.sample?.visible && (
+        <section className="newsletter-sample" aria-labelledby="newsletter-sample-heading">
+          <h2 id="newsletter-sample-heading">{content.sample.heading}</h2>
+          <p className="newsletter-note">{content.sample.dateLabel}</p>
+          <blockquote>
+            {content.sample.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+          </blockquote>
+        </section>
+      )}
+    </div>
+  );
+}
+
 export function NewsletterPage({ content = DEFAULT_NEWSLETTER_CONTENT, navigate }: { content?: NewsletterContent; navigate: (path: string) => void }) {
   const [submitState, setSubmitState] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [submitMessage, setSubmitMessage] = useState("");
@@ -1190,29 +1317,7 @@ export function NewsletterPage({ content = DEFAULT_NEWSLETTER_CONTENT, navigate 
   return (
     <div className="newsletter-page">
       <section className="section newsletter-section">
-        <div className="newsletter-copy">
-          <p className="section-eyebrow">{content.eyebrow}</p>
-          <h1>{content.heading}</h1>
-          <p>{content.introduction}</p>
-          <div className="newsletter-feature-list" aria-label="Newsletter topics">
-            {content.topics.map((topic, index) => <span key={`${topic}-${index}`}>{topic}</span>)}
-          </div>
-          <p className="newsletter-note">{content.note}</p>
-          {content.sample?.visible && (
-            <section className="newsletter-sample" aria-labelledby="newsletter-sample-heading">
-              <h2 id="newsletter-sample-heading">{content.sample.heading}</h2>
-              <p className="newsletter-note">{content.sample.dateLabel}</p>
-              <blockquote>
-                {content.sample.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
-              </blockquote>
-            </section>
-          )}
-          {isConfirmed && (
-            <p className="newsletter-confirmed" role="status">
-              {content.confirmationMessage}
-            </p>
-          )}
-        </div>
+        <NewsletterCopy content={content} isConfirmed={isConfirmed} />
 
         <form
           className="contact-form newsletter-form"
@@ -1256,38 +1361,40 @@ export function NewsletterPage({ content = DEFAULT_NEWSLETTER_CONTENT, navigate 
           </label>
 
           <label>
-            Name
-            <input name="name" autoComplete="name" maxLength={120} disabled={isSubmitting} />
-          </label>
-
-          <label>
             Email <span>(required)</span>
-            <input required name="email" type="email" autoComplete="email" maxLength={320} disabled={isSubmitting} />
+            <input required name="email" type="email" autoComplete="email" maxLength={320} disabled={isSubmitting} aria-describedby="newsletter-confirmation" />
           </label>
+          <p id="newsletter-confirmation">We’ll send a confirmation email. Click the link inside to finish signing up.</p>
+          <details className="newsletter-preferences">
+            <summary>Name and preferences (optional)</summary>
+            <label>
+              Name
+              <input name="name" autoComplete="name" maxLength={120} disabled={isSubmitting} />
+            </label>
+            <label>
+              County of interest
+              <select name="county" defaultValue="" disabled={isSubmitting}>
+                <option value="">Anywhere in South Jersey</option>
+                <option>Atlantic County</option>
+                <option>Burlington County</option>
+                <option>Camden County</option>
+                <option>Cape May County</option>
+                <option>Cumberland County</option>
+                <option>Gloucester County</option>
+                <option>Salem County</option>
+              </select>
+            </label>
 
-          <label>
-            County of interest
-            <select name="county" defaultValue="" disabled={isSubmitting}>
-              <option value="">Anywhere in South Jersey</option>
-              <option>Atlantic County</option>
-              <option>Burlington County</option>
-              <option>Camden County</option>
-              <option>Cape May County</option>
-              <option>Cumberland County</option>
-              <option>Gloucester County</option>
-              <option>Salem County</option>
-            </select>
-          </label>
-
-          <label>
-            Main interest
-            <select name="interest" defaultValue="Market updates" disabled={isSubmitting}>
-              <option>Market updates</option>
-              <option>Buying in South Jersey</option>
-              <option>Selling in South Jersey</option>
-              <option>Local community information</option>
-            </select>
-          </label>
+            <label>
+              Main interest
+              <select name="interest" defaultValue="Market updates" disabled={isSubmitting}>
+                <option>Market updates</option>
+                <option>Buying in South Jersey</option>
+                <option>Selling in South Jersey</option>
+                <option>Local community information</option>
+              </select>
+            </label>
+          </details>
 
           {areCloudFormsConfigured ? (
             <TurnstileWidget
@@ -1323,6 +1430,7 @@ export function NewsletterPage({ content = DEFAULT_NEWSLETTER_CONTENT, navigate 
             </p>
           )}
         </form>
+        <NewsletterCopy content={content} detailsOnly />
       </section>
 
       <section className="section newsletter-followup-section">
@@ -1347,29 +1455,44 @@ export function NewsletterPage({ content = DEFAULT_NEWSLETTER_CONTENT, navigate 
   );
 }
 
+export function ContactIntro({ page, navigate }: PageProps) {
+  const blocks = page.sections[0].blocks
+    .filter((block) => !["LABEL", "BUTTON"].includes(block.tag) && !CONTACT_FORM_PLACEHOLDER_TEXT.has(block.text))
+    .map((block) => (block.tag === "H2" ? { ...block, text: block.text.replace("📬 ", "") } : block));
+  return (
+    <div className="contact-copy">
+      <Blocks blocks={blocks} className="contact-copy-content" navigate={navigate} promoteFirstHeading />
+    </div>
+  );
+}
+
+function suggestedContactTopic() {
+  if (typeof window === "undefined") return "";
+  const topic = new URLSearchParams(window.location.search).get("topic");
+  return contactTopics.get(topic ?? "") ?? "";
+}
+
 export function ContactPage({ page, navigate }: PageProps) {
-  const [intro, promos] = page.sections;
+  const [, promos] = page.sections;
+  const [suggestedTopic, setSuggestedTopic] = useState(suggestedContactTopic);
+  const [wantsNewsletter, setWantsNewsletter] = useState(false);
+  const [replyError, setReplyError] = useState<ReturnType<typeof contactReplyError>>(null);
+  useEffect(() => {
+    const restoreTopic = () => setSuggestedTopic(suggestedContactTopic());
+    window.addEventListener("popstate", restoreTopic);
+    return () => window.removeEventListener("popstate", restoreTopic);
+  }, []);
   const [submitState, setSubmitState] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [submitMessage, setSubmitMessage] = useState("");
   const contactAttempt = useRef<{ requestId: string; payload: string; sourcePath: string } | null>(null);
   const [turnstileToken, setTurnstileToken] = useState("");
   const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
-  const contactIntroBlocks = intro.blocks
-    .filter((block) => !["LABEL", "BUTTON"].includes(block.tag) && !CONTACT_FORM_PLACEHOLDER_TEXT.has(block.text))
-    .map((block) => (block.tag === "H2" ? { ...block, text: block.text.replace("📬 ", "") } : block));
   const isSubmitting = submitState === "submitting";
 
   return (
     <>
       <section className="section contact-section">
-        <div className="contact-copy">
-          <Blocks
-            blocks={contactIntroBlocks}
-            className="contact-copy-content"
-            navigate={navigate}
-            promoteFirstHeading
-          />
-        </div>
+        <ContactIntro page={page} navigate={navigate} />
         <form
           className="contact-form"
           aria-busy={isSubmitting}
@@ -1388,6 +1511,15 @@ export function ContactPage({ page, navigate }: PageProps) {
               message: formData.get("message"),
               company: formData.get("company"),
             };
+            const error = contactReplyError(inquiry, newsletterOptIn);
+            if (error) {
+              setSubmitMessage("");
+              setReplyError(error);
+              const field = form.elements.namedItem(error.field);
+              if (field instanceof HTMLInputElement) field.focus();
+              return;
+            }
+            setReplyError(null);
             const payload = JSON.stringify(inquiry);
             if (!contactAttempt.current || contactAttempt.current.payload !== payload) {
               contactAttempt.current = {
@@ -1412,6 +1544,7 @@ export function ContactPage({ page, navigate }: PageProps) {
 
               trackFormSuccess("contact", interest);
               form.reset();
+              setWantsNewsletter(false);
               contactAttempt.current = null;
               setSubmitState("success");
               const newsletterMessage = result.newsletterConfirmation === "requested"
@@ -1446,26 +1579,40 @@ export function ContactPage({ page, navigate }: PageProps) {
             </label>
           </fieldset>
 
-          <label>
-            Email <span>(required)</span>
-            <input required name="email" type="email" autoComplete="email" maxLength={320} disabled={isSubmitting} />
-          </label>
-
-          <label>
-            Phone <span>(required)</span>
-            <input required name="phone" type="tel" autoComplete="tel" maxLength={60} disabled={isSubmitting} />
-          </label>
+          <fieldset className="contact-reply" onInput={() => setReplyError(null)}>
+            <legend>How should I reply?</legend>
+            <p className="contact-reply-hint" id="contact-reply-hint">
+              Enter an email address or phone number so I can reply. Include your email if you want the newsletter.
+            </p>
+            <label>
+              Email {wantsNewsletter && <span>(required for newsletter)</span>}
+              <input
+                required={wantsNewsletter} name="email" type="email" autoComplete="email"
+                maxLength={320} disabled={isSubmitting}
+                aria-describedby={replyError?.field === "email" ? "contact-reply-error" : "contact-reply-hint"}
+                aria-invalid={replyError?.field === "email" || undefined}
+              />
+            </label>
+            <label>
+              Phone
+              <input
+                name="phone" type="tel" autoComplete="tel" maxLength={60} disabled={isSubmitting}
+                aria-describedby={replyError?.field === "phone" ? "contact-reply-error" : "contact-reply-hint"}
+                aria-invalid={replyError?.field === "phone" || undefined}
+              />
+            </label>
+            {replyError && (
+              <p className="form-status form-status-error" id="contact-reply-error" role="alert">
+                {replyError.message}
+              </p>
+            )}
+          </fieldset>
 
           <label>
             What can I help with? <span>(required)</span>
-            <select required name="interest" defaultValue="" disabled={isSubmitting}>
+            <select key={suggestedTopic} required name="interest" defaultValue={suggestedTopic} disabled={isSubmitting}>
               <option value="" disabled>Choose a topic</option>
-              <option>Sell a home</option>
-              <option>Buy a home</option>
-              <option>Buy and sell</option>
-              <option>Property or real estate question</option>
-              <option>Provider directory inquiry</option>
-              <option>Advertising inquiry</option>
+              {Array.from(contactTopics, ([topic, label]) => <option key={topic}>{label}</option>)}
             </select>
           </label>
 
@@ -1490,7 +1637,10 @@ export function ContactPage({ page, navigate }: PageProps) {
           <ContactConsent navigate={navigate} />
 
           <label className="newsletter-consent-checkbox inquiry-newsletter-checkbox">
-            <input name="newsletterOptIn" type="checkbox" disabled={isSubmitting} />
+            <input
+              name="newsletterOptIn" type="checkbox" disabled={isSubmitting} checked={wantsNewsletter}
+              onChange={(event) => setWantsNewsletter(event.currentTarget.checked)}
+            />
             <span>Also send me the weekly South Jersey Real Estate newsletter.</span>
           </label>
 

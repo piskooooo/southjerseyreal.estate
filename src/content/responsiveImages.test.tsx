@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { FairHousingNotice } from "../components/Compliance";
+import { seoEntries } from "./seo";
 import { buildHomeHeroPreloadScript, getResponsiveImageProps } from "./responsiveImages";
 
 const lightSrc = "/assets/home-light-hero-beach-sunrise.jpg";
@@ -35,6 +36,27 @@ describe("responsive public images", () => {
   it("preserves custom editor images without guessing derivatives", () => {
     const source = "https://example.org/custom-home-photo.webp";
     expect(getResponsiveImageProps(source, "hero")).toEqual({ src: source });
+    expect(getResponsiveImageProps(source, "county-map")).toEqual({ src: source });
+  });
+
+  it("serves small WebP thumbnails for all seven county maps without changing full-size shares", () => {
+    const counties = seoEntries.filter(({ path }) => path.endsWith("-county"));
+    expect(counties).toHaveLength(7);
+    for (const county of counties) {
+      const source = county.image!;
+      const result = getResponsiveImageProps(source, "county-map");
+      expect(result.src).not.toBe(source);
+      expect(result.sizes).toContain("760px");
+      expect(result.width! / result.height!).toBeCloseTo(0.528, 2);
+      const variants = result.srcSet!.split(", ");
+      expect(variants.map((value) => value.split(" ")[1])).toEqual(["64w", "128w", "256w"]);
+      for (const variant of variants) {
+        const image = readFileSync(path.join(projectRoot, "public", variant.split(" ")[0]));
+        expect(image.subarray(8, 12).toString()).toBe("WEBP");
+        expect(image.length).toBeLessThan(20_000);
+      }
+      expect(getResponsiveImageProps(source, "hero")).toEqual({ src: source });
+    }
   });
 
   it.each(["light", "dark"])("preloads only the selected %s desktop hero", (theme) => {

@@ -39,7 +39,7 @@ function expectIndex(element: HTMLElement, index: InsightIndexContent) {
     summary: card.querySelector("h2 + p")?.textContent,
     reviewedDate: card.querySelector("time")?.getAttribute("datetime"),
     readHref: card.querySelector(".insight-read-link")?.getAttribute("href"),
-  }))).toEqual(index.articles.map((card) => ({ ...card, readHref: card.href })));
+  }))).toEqual(index.articles.map(({ storyDate: _date, ...card }) => ({ ...card, readHref: card.href })));
 }
 
 function expectArticle(element: HTMLElement, article: InsightArticleContent) {
@@ -78,7 +78,9 @@ function expectArticle(element: HTMLElement, article: InsightArticleContent) {
   })));
   expect(Array.from(element.querySelectorAll(".insight-sources > p time"), (time) => time.getAttribute("datetime")))
     .toEqual([article.publishedDate, article.reviewedDate]);
-  expect(links(element.querySelectorAll(".insight-related-links a"))).toEqual(article.relatedLinks);
+  const topic = new Map([["Selling", "sell"], ["Buying and selling", "both"], ["South Jersey transportation", "question"]]);
+  expect(links(element.querySelectorAll(".insight-related-links a"))).toEqual(article.relatedLinks.map(link =>
+    link.href === "/contact" ? { ...link, href: `/contact?topic=${topic.get(article.category) ?? "buy"}` } : link));
 }
 
 describe("Insights prerender", () => {

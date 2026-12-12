@@ -1,6 +1,13 @@
 export const CONTACT_TURNSTILE_ACTION = "turnstile-spin-v2";
 export const MAX_CONTACT_REQUEST_BYTES = 16_384;
 export const MAX_TURNSTILE_TOKEN_LENGTH = 2_048;
+export const REGIONAL_CONTACT_ORIGINS = [
+  "https://southjerseyreal-estate.pages.dev",
+  "https://southjerseyreal.estate",
+  "https://www.southjerseyreal.estate",
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+];
 
 const UUID_V4_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -88,22 +95,22 @@ export function normalizedEmail(value: unknown): string | null {
   return email;
 }
 
-function contactMethods(
-  body: ContactRequestBody,
-  origin?: string,
+// Shared with the browser so a correction doesn't consume a Turnstile token.
+export function contactMethods(
+  body: Pick<ContactRequestBody, "email" | "phone">,
+  required: "either" | "email" | "both",
 ): ContactMethods | { code: string } {
-  const personal = origin === "https://arthurpisko.realtor";
   const email = normalizedEmail(body.email);
   // A blank optional field is absent. A malformed value must still be rejected.
-  if (!email && (!personal || normalizedLine(body.email ?? "", 320) !== "")) {
+  if (!email && (required !== "either" || normalizedLine(body.email ?? "", 320) !== "")) {
     return { code: "invalid_email" };
   }
 
   const phone = normalizedLine(body.phone ?? "", 60);
-  if (phone === null || (!personal && !phone)) {
+  if (phone === null || (required === "both" && !phone)) {
     return { code: "invalid_phone" };
   }
-  if (personal && phone) {
+  if (required !== "both" && phone) {
     const digits = phone.replace(/\D/g, "");
     if (!/^\+?[0-9 ().-]+$/.test(phone) || digits.length < 7 || digits.length > 15) {
       return { code: "invalid_phone" };
@@ -134,7 +141,12 @@ export function validateContactRequest(
   const name = normalizedLine(body.name, 120);
   if (!name) return { ok: false, code: "invalid_name" };
 
-  const methods = contactMethods(body, allowedOrigin);
+  // Only the regional form offers newsletter signup, even if another allowed
+  // origin posts the same flag. Never take the origin from the request body.
+  const regional = REGIONAL_CONTACT_ORIGINS.includes(allowedOrigin ?? "");
+  const newsletterOptIn = regional && body.newsletterOptIn === true;
+  const either = regional || allowedOrigin === "https://arthurpisko.realtor";
+  const methods = contactMethods(body, newsletterOptIn ? "email" : either ? "either" : "both");
   if ("code" in methods) return { ok: false, code: methods.code };
 
   const interest = normalizedLine(body.interest, 100);
@@ -165,7 +177,7 @@ export function validateContactRequest(
       ...methods,
       interest,
       message,
-      newsletterOptIn: body.newsletterOptIn === true,
+      newsletterOptIn,
       sourcePath,
       turnstileToken: body.turnstileToken.trim(),
     },

@@ -160,8 +160,9 @@ describe("cloud form requests", () => {
 describe("public form error messages", () => {
   it.each([
     ["invalid_name", "Enter your first and last name and try again."],
+    ["missing_contact", "Enter an email address or phone number so I can reply."],
     ["invalid_email", "Enter a valid email address and try again."],
-    ["invalid_phone", "Check the phone number and try again."],
+    ["invalid_phone", "Enter a phone number with 7 to 15 digits."],
     ["invalid_interest", "Choose what you would like help with."],
     ["invalid_message", "Enter a message under 5,000 characters and try again."],
     ["rate_limited", "Too many messages were submitted. Please wait a few minutes and try again."],

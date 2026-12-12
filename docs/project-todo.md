@@ -1,6 +1,6 @@
 # South Jersey Real Estate Project Checklist
 
-Last reviewed on December 10, 2026, after the Deptford Mall article release.
+Last reviewed on December 11, 2026, for the owner-selected site review.
 
 **Roadmap status: Complete.** The selected roadmap closed on August 7, 2026.
 The owner separately selected the September 4 audit corrections below. Their
@@ -18,6 +18,38 @@ Use this file as the source of truth for project status and any future selected
 work on `southjerseyreal.estate`. Check an item only after completing its
 **Done when** test. Never place passwords, SMTP credentials, webhook URLs, lead
 data, or other secrets in this file.
+
+## Owner-selected December 11 site review
+
+Arthur authorized the review changes together, including source delivery and
+deployment with no GitHub Actions minutes. The existing design, county photos,
+editor, disclosure structure, town finder and article URLs remain in place.
+
+- The [community review](community-profile-drafts.md#december-11-2026-expanded-detail-review)
+  covers 166 profiles, 169 Census records and 168 current municipal tax records.
+  Rebuilding the reviewed tables reproduced both JSON files. A preview using
+  the published county documents matched all 166 cards to the new figures.
+- The homepage introduces Arthur and puts town search, guides and contact
+  above the first-visit privacy banner at 390 × 844. County pages offer a
+  directory below the heading. The town toggle precedes the expanded links,
+  and small screens use the card width for the details.
+- The [form release notes](cloudflare-pages-supabase-brevo.md) cover the
+  regional reply options, newsletter consent, migration and receiver.
+  The signup page asks for email first, explains confirmation and features
+  a dated excerpt from the December 8 Glassboro item.
+- Guides & Local Stories keeps the existing `/insights` paths. A card's
+  optional `storyDate` is its publication date. The two newest dated cards
+  appear on the homepage and above the unfiltered directory. Leave this
+  field blank for an evergreen guide. The full directory remains searchable.
+  The guide heading changes keep existing public section links.
+- For a new article, add the sharing headline and image path in
+  `src/content/seoEntries.json` and its illustration in
+  `scripts/build-article-previews.mjs`. Run that script with Node and review
+  the generated 1200 × 630 PNG before release. County map variants are built
+  by `scripts/build-county-thumbnails.mjs`.
+
+Check the exact release in Pages and the three Search Console URLs separately.
+HTTP success and indexing requests cannot establish indexing or ranking gains.
 
 ## Owner-selected December 10 Deptford Mall Article — Published
 

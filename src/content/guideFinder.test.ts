@@ -151,10 +151,10 @@ describe("guide finder matching excerpts and sections", () => {
     ["lien contacts", "/insights/preparing-to-sell-a-new-jersey-home", "Build a property file before the listing appointment"],
     ["reporting lag", "/insights/researching-a-south-jersey-property", "Confirm the parcel before comparing the facts"],
     ["radon", inspectionPath, "Decide what each inspection should answer"],
-    ["accessory dwelling", "/insights/municipal-records-permits-and-zoning", "Read zoning information as a prompt for questions"],
+    ["accessory dwelling", "/insights/municipal-records-permits-and-zoning", "What should I ask the zoning office?"],
     ["daytime showing", "/insights/questions-before-choosing-a-community", "Visit at more than one useful time"],
     ["back-bay", "/insights/coastal-property-due-diligence", "Start with the exact property, not a broad shore label"],
-    ["untreated-water", "/insights/wells-septic-acreage-and-environmental-constraints", "Treat private wells as a water-quality question"],
+    ["untreated-water", "/insights/wells-septic-acreage-and-environmental-constraints", "What do the well water tests show?"],
     ["exclusivity", "/insights/working-with-a-real-estate-agent-in-new-jersey", "Read the agreement before the work gets underway"],
   ])("shows %s from the current body and links its actual section", (query, path, heading) => {
     const entry = findGuideFinderEntries(entries, query).find((found) => found.card.href === path)!;

@@ -1,4 +1,6 @@
-type ImageLayout = "hero" | "guidance";
+import { countyNav } from "./navigation";
+
+type ImageLayout = "hero" | "guidance" | "county-map";
 
 type ResponsiveImageProps = {
   src: string;
@@ -17,6 +19,19 @@ const photographs = new Map([
 ]);
 
 export function getResponsiveImageProps(src: string, layout: ImageLayout): ResponsiveImageProps {
+  if (layout === "county-map") {
+    const county = countyNav.find(({ path }) => src === `/assets/live${path}-map-png.webp`);
+    if (!county) return { src };
+    const variant = (width: number) => `/assets/responsive${county.path}-map-${width}.webp`;
+    return {
+      src: variant(128),
+      srcSet: [64, 128, 256].map((width) => `${variant(width)} ${width}w`).join(", "),
+      // The portrait map is contained within a padded square.
+      sizes: "(max-width: 760px) 40px, 62px",
+      width: 128,
+      height: county.path === "/camden-county" ? 243 : 242,
+    };
+  }
   const image = photographs.get(src);
   if (!image) return { src };
   const variant = (width: number) => `/assets/responsive/${image.name}-${width}.webp`;

@@ -28,6 +28,22 @@ const town = (id: string, name: string): PageSection => ({
 });
 
 describe("county community prerender", () => {
+  it("includes the reviewed figures with their sources in the initial HTML", () => {
+    const main = parse(seedPublicSiteContent().pages.get("/camden-county")!.page);
+    const cherry = main.querySelector("#cherry-hill")!;
+    expect(cherry.textContent).toContain("Population: 74,553 (2020 Census)");
+    expect(cherry.textContent).toContain("Average sale price: $460,635");
+    expect(cherry.textContent).toContain("Average tax bill: $9,869");
+    expect(cherry.querySelector('a[href*="MCD%200_All.pdf"]')).not.toBeNull();
+  });
+
+  it("keeps the relevant local article link with its accepted town profile", () => {
+    const page = structuredClone(seedPublicSiteContent().pages.get("/gloucester-county")!.page);
+    const main = parse(page);
+    const link = main.querySelector('.prerendered-community-profile a[href="/insights/before-deptford-mall"]');
+    expect(link?.closest("article")?.querySelector(".town-card-summary")?.textContent).toContain("Deptford");
+  });
+
   it("uses accepted published edits, order, and removals rather than restoring the seed town list", () => {
     const seed = structuredClone(seedPublicSiteContent().pages.get("/camden-county")!);
     const towns = seed.page.sections.filter((section) => section.kind === "town");

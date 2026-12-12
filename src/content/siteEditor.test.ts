@@ -21,6 +21,55 @@ import {
   type SitewideContent,
 } from "./siteEditor";
 
+describe("published site review updates", () => {
+  it("validates optional story dates before publishing the featured links", () => {
+    const index = structuredClone(managedContentSeeds.get("/insights")) as ManagedPageDocument;
+    const card = index.insightIndex!.articles.at(-1)!;
+    card.storyDate = "2026-13-11";
+    expect(() => validateManagedContentForPublish("/insights", index)).toThrow(/date/i);
+    card.storyDate = "";
+    expect(() => validateManagedContentForPublish("/insights", index)).not.toThrow();
+  });
+
+  it("keeps published section destinations stable when guide questions are simplified", async () => {
+    const { insightSectionId } = await import("./insightSections");
+    const path = "/insights/home-inspections-and-repair-questions";
+    const saved = structuredClone(managedContentSeeds.get(path)) as ManagedPageDocument;
+    const sections = saved.insightArticle!.sections;
+    sections[0].heading = "My inspection notes";
+    sections[3].heading = "Evaluate repair and credit choices on their actual terms";
+    const current = (normalizeManagedContent(path, saved) as ManagedPageDocument).insightArticle!.sections;
+    expect(current[0].heading).toBe("My inspection notes");
+    expect(current[3].heading).toBe("Should I ask for repairs or a credit?");
+    expect(insightSectionId(current[3].heading, 3)).toBe("evaluate-repair-and-credit-choices-on-their-actual-terms");
+  });
+
+  it("updates old navigation while preserving custom links", () => {
+    const old = structuredClone(managedContentSeeds.get(SITEWIDE_CONTENT_KEY)) as SitewideContent;
+    old.header.connectLinks = [{ label: "Insights", path: "/insights" }, { label: "My guides", path: "/insights" }];
+    const updated = normalizeManagedContent(SITEWIDE_CONTENT_KEY, old) as SitewideContent;
+    expect(updated.header.connectLinks.map(link => link.label)).toEqual(["Guides & Local Stories", "My guides"]);
+  });
+
+  it("upgrades the old dated sample while respecting hidden samples and edits", () => {
+    const saved = structuredClone(managedContentSeeds.get("/newsletter")) as ManagedPageDocument;
+    const sample = saved.newsletter!.sample!;
+    Object.assign(sample, {
+      visible: false,
+      heading: "A taste of the newsletter",
+      dateLabel: "Excerpt · October 20, 2026",
+      paragraphs: [
+        "For buyers, compare the full payment and the terms available on the specific home. For sellers, look closely at nearby competing listings and recent sales before setting a price.",
+        "A little more flexibility can help both sides reach a workable agreement. The best starting point is still the property, the neighborhood, and the numbers that fit your situation.",
+      ],
+    });
+    const normalize = () => (normalizeManagedContent("/newsletter", saved) as ManagedPageDocument).newsletter!.sample!;
+    expect(normalize()).toMatchObject({ visible: false, dateLabel: "Excerpt · December 8, 2026" });
+    sample.paragraphs[0] = "An edited sample";
+    expect(normalize()).toEqual(sample);
+  });
+});
+
 describe("inquiry newsletter FAQ", () => {
   it("updates the earlier answer and preserves owner edits", () => {
     const legacy = structuredClone(managedContentSeeds.get("/faq")) as ManagedPageDocument;
@@ -113,7 +162,7 @@ describe("reviewed town introduction upgrades", () => {
     town.blocks[1].text = first.summary;
     town.blocks = town.blocks.filter((block) => block.tag !== "SOURCE");
     const intro = draft.page.sections.find((section) => section.kind === "intro")!;
-    const date = intro.blocks.find((block) => block.text.startsWith("Community profiles updated "))!;
+    const date = intro.blocks.find((block) => block.text.startsWith("Community introductions updated "))!;
     date.text = "Owner's preferred revision note.";
     expect(normalizeManagedContent(path, draft)).toEqual(draft);
   });
@@ -297,13 +346,13 @@ describe("website editor content normalization", () => {
       description: "Explore South Jersey counties and get practical buyer and seller guidance from Arthur Pisko Jr., a South Jersey REALTOR® with local roots.",
     });
     expect(heroText).toContain(
-      "Welcome to South Jersey Real Estate, a local guide to communities, real estate information, and practical buyer and seller resources across the region.",
+      "Explore the towns of South Jersey, research a property, or get ready to buy or sell a home.",
     );
     expect(actionBlocks.map((block) => block.text)).toEqual([
       "Buying or selling in South Jersey?",
-      "Arthur Pisko Jr., a South Jersey REALTOR® with local roots, helps residential buyers and sellers understand the process, organize property-specific questions, and plan their next steps.",
+      "Which nearby sales help you price your home? What should you ask before making an offer? I can help you compare properties, prepare for a sale or work through a specific address.",
       "Read Buyer and Seller Guides",
-      "Contact Arthur",
+      "Ask about a property",
     ]);
     expect(actionBlocks.filter((block) => block.tag === "A").map((block) => block.href)).toEqual([
       "/insights",
@@ -320,7 +369,7 @@ describe("website editor content normalization", () => {
       expect(guidance?.kind).toBe("support");
       expect(guidance?.blocks.map((block) => block.text)).toEqual([
         `Buying or selling in ${countyName}?`,
-        "Use these community profiles as a starting point, then narrow the research to the property, municipality, and transaction questions that matter to you. Arthur Pisko Jr., a South Jersey REALTOR®, helps New Jersey buyers and sellers plan their next steps.",
+        "Use these community profiles as a starting point. I can help you compare recent sales, look into a property’s history or decide which repairs to discuss before listing.",
         "Read Buyer and Seller Guides",
         "Contact Arthur",
       ]);
@@ -350,7 +399,7 @@ describe("website editor content normalization", () => {
 
     const normalizedHome = normalizeManagedContent("/", legacyHome) as ManagedPageDocument;
     expect(normalizedHome.seo.title).toBe("South Jersey Real Estate & REALTOR® Guidance | Arthur Pisko Jr.");
-    expect(normalizedHome.page.sections[0].blocks[1].text).toContain("Welcome to South Jersey Real Estate");
+    expect(normalizedHome.page.sections[0].blocks[1].text).toContain("Explore the towns of South Jersey");
     expect(normalizedHome.page.sections.find((section) => section.kind === "action")?.blocks).toHaveLength(4);
 
     const customHome = structuredClone(legacyHome);
@@ -930,6 +979,14 @@ describe("website editor content normalization", () => {
     const missingAlt = structuredClone(managedContentSeeds.get("/")) as ManagedPageDocument;
     missingAlt.page.sections[0].images[0].alt = "";
     expect(() => validateManagedContentForPublish("/", missingAlt)).toThrow(/alt text/i);
+  });
+
+  it.each(["Average sale price", "Average tax bill"])("requires a dated source for %s after editing a current card", (field) => {
+    const path = "/camden-county";
+    const current = structuredClone(managedContentSeeds.get(path)) as ManagedPageDocument;
+    const town = current.page.sections.find(section => section.blocks[0]?.text === "Cherry Hill")!;
+    town.blocks = [town.blocks[0], town.blocks[1], town.blocks.find(block => block.text.startsWith(field + ":"))!];
+    expect(() => validateManagedContentForPublish(path, normalizeManagedContent(path, current))).toThrow(/dated authoritative source/i);
   });
 
   it("requires complete HTTPS source notes and keeps volatile community facts beside a source", () => {

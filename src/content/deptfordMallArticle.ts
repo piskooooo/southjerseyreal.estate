@@ -41,7 +41,7 @@ export const deptfordMallArticle: InsightArticleContent = {
     { tag: "SOURCE", text: "Deptford Township master plan and the mall’s opening date", href: "https://www.deptford-nj.org/filestorage/15956/37192/Adopted_Master_Plan_1.11.17.pdf#page=155", accessed: reviewedDate },
   ],
   relatedLinks: [
-    { label: "Explore Gloucester County", href: "/gloucester-county" },
-    { label: "Browse more Insights", href: "/insights" },
+    { label: "Explore Deptford Township", href: "/gloucester-county#deptford-township" },
+    { label: "Browse Guides & Local Stories", href: "/insights" },
   ],
 };

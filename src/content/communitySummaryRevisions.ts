@@ -54,7 +54,7 @@ export function upgradeCommunitySummaries(page: SitePage, seed: SitePage) {
     const seedIntro = seed.sections.find((section) => section.kind === "intro");
     const intro = page.sections.find((section) => section.id === seedIntro?.id);
     const date = intro?.blocks.find((block) => block.tag === "P" && block.text === previousDate);
-    const replacement = seedIntro?.blocks.find((block) => block.tag === "P" && block.text.startsWith("Community profiles updated "));
+    const replacement = seedIntro?.blocks.find((block) => block.tag === "P" && block.text.startsWith("Community introductions updated "));
     if (date && replacement) date.text = replacement.text;
   }
 }

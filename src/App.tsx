@@ -321,7 +321,7 @@ export default function App() {
   const renderPage = (current: ManagedPageDocument) => {
     const currentPage = current.page;
     if (!isKnownPath) return <NotFoundPage navigate={navigate} />;
-    if (path === "/") return <HomePage page={currentPage} navigate={navigate} theme={theme} />;
+    if (path === "/") return <HomePage page={currentPage} navigate={navigate} theme={theme} entries={siteContent.pages.get("/insights")?.insightIndex?.articles} />;
     if (path === "/counties" || path === "/connect") {
       return <HubPage page={currentPage} navigate={navigate} townEntries={townEntries} contentResolved={resolvedContentPath === path} />;
     }

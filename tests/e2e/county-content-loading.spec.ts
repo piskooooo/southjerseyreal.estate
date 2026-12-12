@@ -101,7 +101,7 @@ test("does not commit a prepared county route after newer navigation or Back", a
         await expect(page.locator('[data-seo-prerendered="true"]')).toHaveCount(0);
         await expect(page.locator("link#county-content-preload")).toHaveCount(0);
         const homeHeading = await page.locator("#page h1").innerText();
-        await page.locator(".site-footer").getByRole("link", { name: "Insights", exact: true }).click();
+        await page.locator(".site-footer").getByRole("link", { name: "Guides & Local Stories", exact: true }).click();
         await expect(page).toHaveURL("/insights");
         await expect(page.getByRole("searchbox", { name: "Find a guide", exact: true })).toBeEnabled();
         await page.evaluate(() => { document.documentElement.dataset.countyRaceDocument = "same"; });

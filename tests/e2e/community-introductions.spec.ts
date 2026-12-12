@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import legacyDetails from "../../src/content/legacyCommunityDetails.json" with { type: "json" };
+import imageLedger from "../../src/content/communityImageSources.json" with { type: "json" };
 import { readFileSync } from "node:fs";
 
 // Browser plugin not available; use the repository's configured Playwright browser.
@@ -10,10 +12,12 @@ const legacy = JSON.parse(readFileSync(new URL("../../src/content/legacyCommunit
 };
 
 for (const [path, county] of Object.entries(profiles.counties)) {
-  test(`${county.name} upgrades old published introductions while keeping expanded snapshots`, async ({ page }) => {
+  test(`${county.name} upgrades published introductions and preserves custom detail text`, async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("analytics-consent", "denied"));
     const historicalDetail = "Population: 1,234 (2020 Census)";
-    const priceSnapshot = "Median sold price (2025 site snapshot): historical example";
+    const priceSnapshot = "Sale research: owner-authored example";
+    const previousTowns = legacyDetails.counties[path as keyof typeof legacyDetails.counties];
+    const oldTax = previousTowns[0].details.find((text) => text.startsWith("Average property tax"))!;
     await page.route("**/rest/v1/site_pages?*", (route) => route.fulfill({
       contentType: "application/json",
       body: JSON.stringify([{
@@ -31,6 +35,8 @@ for (const [path, county] of Object.entries(profiles.counties)) {
                 { tag: "P", text: entry.summary },
                 { tag: "P", text: historicalDetail },
                 { tag: "P", text: priceSnapshot },
+                ...(imageLedger[entry.id as keyof typeof imageLedger]?.name === previousTowns[0].title
+                  ? [{ tag: "P", text: oldTax }] : []),
                 ...entry.sources,
               ],
               images: [],
@@ -54,6 +60,9 @@ for (const [path, county] of Object.entries(profiles.counties)) {
     await expect(first.locator(".town-card-details")).toBeVisible();
     await expect(first.locator(".town-card-details")).toContainText(historicalDetail);
     await expect(first.locator(".town-card-details")).toContainText(priceSnapshot);
+    await expect(first.locator(".town-card-details")).not.toContainText(oldTax);
+    await expect(first.locator(".town-card-details")).toContainText("Average tax bill:");
+    await expect(first.locator('a[href*="2025AvgResStat.pdf#page="]')).toHaveCount(1);
     await expect(first.locator(".content-source-note")).not.toHaveCount(0);
     expect(await first.locator(".content-source-note").allTextContents())
       .toEqual(expect.arrayContaining([expect.stringContaining("Accessed 2026-10-17.")]));

@@ -12,6 +12,8 @@ declare
   result jsonb;
   work jsonb;
   invalid record;
+  origin text;
+  contact_hash text;
 begin
   result := public.begin_contact_inquiry_from_site(request, 'Test', null, phone,
     'Buying', 'Phone only', '/', repeat('a',64), repeat('b',64), site);
@@ -31,9 +33,28 @@ begin
   work := public.claim_contact_notification(gen_random_uuid(), (result->>'inquiryId')::uuid);
   assert work->>'email' = email and work->>'phone' is null and work->>'sourceOrigin' = site;
 
+  foreach origin in array array[
+    regional, 'https://www.southjerseyreal.estate', 'https://southjerseyreal-estate.pages.dev',
+    'http://localhost:5173', 'http://127.0.0.1:5173'
+  ] loop
+    contact_hash := repeat(md5(origin), 2);
+    result := public.begin_contact_inquiry_from_site(gen_random_uuid(), 'Test', null, phone,
+      'Selling', 'Regional phone only', '/contact?topic=sell', contact_hash, contact_hash, origin);
+    assert result->>'created' = 'true';
+    work := public.claim_contact_notification(gen_random_uuid(), (result->>'inquiryId')::uuid);
+    assert work->>'phone' = phone and work->>'email' is null and work->>'sourceOrigin' = origin;
+    result := public.begin_contact_inquiry_from_site(gen_random_uuid(), 'Test', email, null,
+      'Buying', 'Regional email only', '/contact?topic=buy', contact_hash, contact_hash, origin);
+    assert result->>'created' = 'true';
+    work := public.claim_contact_notification(gen_random_uuid(), (result->>'inquiryId')::uuid);
+    assert work->>'email' = email and work->>'phone' is null and work->>'sourceOrigin' = origin;
+  end loop;
+
   for invalid in select * from (values
     (site,null,null), (site,null,' '), (site,'   ',null),
-    (regional,null,phone), (regional,email,null), (null,email,null),
+    (regional,null,null), (regional,null,' '), (regional,'   ',null),
+    (regional || '.example.org',null,phone), (regional || '.example.org',email,null),
+    ('http://localhost:9999',null,phone), (null,email,null),
     (site || '.example.org',null,phone)
   ) as cases(origin,mail,tel) loop
     begin

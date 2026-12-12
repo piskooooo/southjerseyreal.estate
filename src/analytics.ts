@@ -1,4 +1,5 @@
 import { compliance } from "./content/compliance";
+import { contactTopics } from "./content/contactTopics";
 import { isAllowedCommunityAnalyticsId } from "./content/communityAnalytics";
 import { containsPotentialPersonalData, isPublicFragmentId, safeDecode } from "./urlPrivacy";
 
@@ -142,6 +143,10 @@ const getTagAssistantDebugValue = () => {
 const replaceUnsafeBrowserLocation = (safeLocation: string, preservePendingFragment = false) => {
   try {
     const safeUrl = new URL(safeLocation);
+    const topic = new URLSearchParams(window.location.search).get("topic");
+    if (safeUrl.pathname === "/contact" && topic && contactTopics.has(topic)) {
+      safeUrl.searchParams.set("topic", topic);
+    }
     const tagAssistantDebugValue = getTagAssistantDebugValue();
     if (tagAssistantDebugValue) {
       safeUrl.searchParams.set(tagAssistantDebugParameter, tagAssistantDebugValue);
@@ -334,9 +339,8 @@ export const trackEvent = (name: string, params: Record<string, GtagValue> = {})
   touchCommunityActivity();
   const safeParams = sanitizeEventParams(params);
 
-  // Tag Assistant's browser signal must remain in the address bar, but it
-  // should not become the automatic page_location on custom events.
-  if (getTagAssistantDebugValue() || window.location.hash) {
+  // Leave browser controls usable without including them in event URLs.
+  if (getTagAssistantDebugValue() || window.location.hash || new URLSearchParams(window.location.search).has("topic")) {
     const pageLocation = sanitizeHttpUrl(window.location.href, true);
     if (pageLocation) safeParams.page_location = pageLocation;
     if (getTagAssistantDebugValue()) safeParams.debug_mode = true;

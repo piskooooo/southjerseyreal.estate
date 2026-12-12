@@ -73,6 +73,7 @@ for (const scenario of [
 
     await page.goto("/newsletter", { waitUntil: "domcontentloaded" });
     const newsletter = page.locator("form.newsletter-form");
+    await newsletter.locator(".newsletter-preferences summary").click();
     await newsletter.locator('[name="name"]').fill("Unsent newsletter draft");
     await newsletter.locator('[name="email"]').fill("unsent@example.com");
     await newsletter.locator('[name="county"]').selectOption("Camden County");

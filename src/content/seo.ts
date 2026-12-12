@@ -12,6 +12,7 @@ export type SeoEntry = {
   title: string;
   description: string;
   image?: string;
+  shareHeading?: string;
   changefreq?: "weekly" | "monthly" | "yearly";
   priority?: string;
 };
@@ -93,6 +94,17 @@ const socialImageMetadata = new Map<string, SocialImageMetadata>([
   }],
 ]);
 
+for (const { image, shareHeading } of seoEntries) {
+  if (image && shareHeading) {
+    socialImageMetadata.set(image, {
+      alt: `${shareHeading.replaceAll("\n", " ").replace("– ", "–")} | ${siteName}`,
+      width: 1200,
+      height: 630,
+      type: "image/png",
+    });
+  }
+}
+
 const breadcrumbParentByPath = new Map<string, string>([
   ["/counties", "/"],
   ["/connect", "/"],
@@ -132,7 +144,7 @@ const breadcrumbLabelByPath = new Map<string, string>([
   ["/", "Home"],
   ["/counties", "Counties"],
   ["/connect", "Connect"],
-  ["/insights", "Insights"],
+  ["/insights", "Guides & Local Stories"],
 ]);
 
 export const normalizeRoutePath = (path: string) => {
@@ -333,7 +345,12 @@ export const buildStructuredData = (
         name: insightArticle.author,
         url: `${siteUrl}/about`,
       },
-      publisher: { "@id": `${siteUrl}/#website` },
+      publisher: {
+        "@type": "Person",
+        "@id": `${siteUrl}/#agent`,
+        name: compliance.agentLicensedName,
+        url: `${siteUrl}/about`,
+      },
     });
   }
 

@@ -27,7 +27,7 @@ test("desktop navigation uses explicit disclosure controls and repeat clicks clo
 test("page navigation focuses the new heading without refocusing on theme changes", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Decline", exact: true }).click();
-  const link = page.getByRole("link", { name: "Explore Counties", exact: true });
+  const link = page.getByRole("link", { name: "Find a Town", exact: true });
   await link.focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL("/counties");

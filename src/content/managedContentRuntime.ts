@@ -20,7 +20,8 @@ import { workingWithAgentGuidePath } from "./workingWithAgentGuide";
 import { gclGuidePath, googleMapsDisclosure, legacyGoogleMapsDisclosure } from "./gclGuide";
 import { deptfordMallArticlePath } from "./deptfordMallArticle";
 import { buyerAgencyReviewDate, buyerGuidePath, previousBuyerReviewDate, upgradeBuyerAgencyParagraph } from "./buyerAgencyRevision";
-import { municipalExample, municipalExampleSources, municipalGuidePath, newsletterSample, zoningDirectorySource } from "./auditContent";
+import { revisedHeadings } from "./insightSections";
+import { municipalExample, municipalExampleSources, municipalGuidePath, newsletterSample, octoberNewsletterSample, zoningDirectorySource } from "./auditContent";
 
 export const SITEWIDE_CONTENT_KEY = "__sitewide__";
 const INSIGHT_INDEX_VERSION = 4;
@@ -109,10 +110,12 @@ export type ManagedPageDocument = {
   insightArticle?: InsightArticleContent;
   insightIndex?: InsightIndexContent;
   insightIndexVersion?: number;
+  seoVersion?: number;
   insightContactLinksVersion?: number;
   insightAgentGuideLinksVersion?: number;
   countyGuideLinksVersion?: number;
   communitySummariesVersion?: number;
+  communityDetailsVersion?: number;
   municipalExampleVersion?: number;
   resourcePage?: ResourcePage;
   newsletter?: NewsletterContent;
@@ -140,6 +143,8 @@ export type CountySiteContent = {
   pages: readonly SitePage[];
   communitySummariesVersion: number;
   upgradeCommunitySummaries: (page: SitePage, seed: SitePage) => void;
+  communityDetailsVersion: number;
+  upgradeCommunityDetails: (page: SitePage, seed: SitePage) => void;
   communityMasterPlans: CommunityMasterPlans;
 };
 
@@ -181,7 +186,7 @@ const newsletterSeed: NewsletterContent = {
   sample: newsletterSample,
   eyebrow: "South Jersey market updates",
   heading: "Newsletter",
-  introduction: "A weekly real estate email for South Jersey homeowners, buyers, and locals who want to keep an eye on the market without digging through scattered reports.",
+  introduction: "Get one email a week about South Jersey homes, local development and the housing market.",
   topics: [
     "Local housing trends",
     "County and town notes",
@@ -259,7 +264,7 @@ const countyGuidanceSection = (page: SitePage): PageSection => ({
     { tag: "H2", text: `Buying or selling in ${page.title.split(",")[0]}?` },
     {
       tag: "P",
-      text: "Use these community profiles as a starting point, then narrow the research to the property, municipality, and transaction questions that matter to you. Arthur Pisko Jr., a South Jersey REALTOR®, helps New Jersey buyers and sellers plan their next steps.",
+      text: "Use these community profiles as a starting point. I can help you compare recent sales, look into a property’s history or decide which repairs to discuss before listing.",
     },
     { tag: "A", text: "Read Buyer and Seller Guides", href: "/insights" },
     { tag: "A", text: "Contact Arthur", href: "/contact" },
@@ -401,6 +406,7 @@ export function createManagedContentRuntime(countyContent?: CountySiteContent) {
       ...(insightArticle
         ? { insightArticle: structuredClone(insightArticle) }
         : {}),
+      ...(insightArticle || isInsightIndex ? { seoVersion: 1 } : {}),
       ...(entry.path === municipalGuidePath ? { municipalExampleVersion: 1 } : {}),
       ...(isInsightIndex
         ? { insightIndex: structuredClone(insightIndex), insightIndexVersion: INSIGHT_INDEX_VERSION }
@@ -412,7 +418,10 @@ export function createManagedContentRuntime(countyContent?: CountySiteContent) {
         ? { insightAgentGuideLinksVersion: INSIGHT_AGENT_GUIDE_LINKS_VERSION }
         : {}),
       ...(guideLinks ? { countyGuideLinksVersion: COUNTY_GUIDE_LINKS_VERSION } : {}),
-      ...(countyContent && entry.path.endsWith("-county") ? { communitySummariesVersion: countyContent.communitySummariesVersion } : {}),
+      ...(countyContent && entry.path.endsWith("-county") ? {
+        communitySummariesVersion: countyContent.communitySummariesVersion,
+        communityDetailsVersion: countyContent.communityDetailsVersion,
+      } : {}),
       ...(entry.path === "/newsletter"
         ? { newsletter: structuredClone(newsletterSeed) }
         : {}),
@@ -542,6 +551,32 @@ export function createManagedContentRuntime(countyContent?: CountySiteContent) {
     const normalized = normalizeAgainstSeed(value, seed) as ManagedContent;
     if (pageKey !== SITEWIDE_CONTENT_KEY) {
       (normalized as ManagedPageDocument).page.path = pageKey;
+    } else {
+      const site = normalized as SitewideContent;
+      for (const link of [...site.header.connectLinks, ...site.footer.linkGroups.flatMap(group => group.links)]) {
+        if (link.path === "/insights" && link.label === "Insights") link.label = "Guides & Local Stories";
+      }
+    }
+    if (pageKey === "/newsletter") {
+      const newsletter = (normalized as ManagedPageDocument).newsletter!;
+      if (newsletter.introduction === "A weekly real estate email for South Jersey homeowners, buyers, and locals who want to keep an eye on the market without digging through scattered reports.") {
+        newsletter.introduction = newsletterSeed.introduction;
+      }
+      const sample = newsletter.sample;
+      if (sample && sample.heading === octoberNewsletterSample.heading && sample.dateLabel === octoberNewsletterSample.dateLabel
+        && JSON.stringify(sample.paragraphs) === JSON.stringify(octoberNewsletterSample.paragraphs)) {
+        newsletter.sample = { ...structuredClone(newsletterSample), visible: sample.visible };
+      }
+    }
+    if (pageKey === "/connect") {
+      const card = (normalized as ManagedPageDocument).page.sections.find(section => section.id === "connect-insights");
+      for (const block of card?.blocks ?? []) {
+        if (block.tag === "H2" && block.text === "Insights") block.text = "Guides & Local Stories";
+        if (block.tag === "A" && block.href === "/insights" && block.text === "Browse Insights") block.text = "Browse Guides & Local Stories";
+        if (block.tag === "P" && block.text === "Read sourced, evergreen guides to buying, selling, and researching property in New Jersey and South Jersey.") {
+          block.text = "Read South Jersey stories and guides to buying, selling and researching a home.";
+        }
+      }
     }
     if (pageKey === "/faq") {
       const answer = (normalized as ManagedPageDocument).resourcePage?.panels
@@ -578,9 +613,17 @@ export function createManagedContentRuntime(countyContent?: CountySiteContent) {
         countyContent.upgradeCommunitySummaries(document.page, seedDocument.page);
       }
       document.communitySummariesVersion = countyContent.communitySummariesVersion;
+      const detailsVersion = isObject(value) ? value.communityDetailsVersion : undefined;
+      if (typeof detailsVersion !== "number" || detailsVersion < countyContent.communityDetailsVersion) {
+        countyContent.upgradeCommunityDetails(document.page, seedDocument.page);
+      }
+      document.communityDetailsVersion = countyContent.communityDetailsVersion;
       const guidance = seedDocument.page.sections.find(
         (section) => section.id === "county-buyer-seller-guidance",
       );
+      const guidanceCopy = document.page.sections.find(section => section.id === guidance?.id)?.blocks
+        .find(block => block.tag === "P" && block.text === "Use these community profiles as a starting point, then narrow the research to the property, municipality, and transaction questions that matter to you. Arthur Pisko Jr., a South Jersey REALTOR®, helps New Jersey buyers and sellers plan their next steps.");
+      if (guidanceCopy && guidance) guidanceCopy.text = guidance.blocks[1].text;
       if (guidance && !document.page.sections.some((section) => section.id === guidance.id)) {
         document.page.sections.splice(1, 0, structuredClone(guidance));
       }
@@ -637,6 +680,7 @@ export function createManagedContentRuntime(countyContent?: CountySiteContent) {
       const hero = document.page.sections.find((section) => section.id === "home-hero");
       const seedHero = seedDocument.page.sections.find((section) => section.id === "home-hero");
       const legacyHeroTexts = new Set([
+        "Welcome to South Jersey Real Estate, a local guide to communities, real estate information, and practical buyer and seller resources across the region.",
         "Welcome to South Jersey Real Estate, a hub for real estate and local information throughout South Jersey. Use the county menu to explore each part of the region.",
         "Explore county-by-county local information and practical buyer and seller guidance from Arthur Pisko Jr., a South Jersey REALTOR® with local roots.",
       ]);
@@ -648,6 +692,25 @@ export function createManagedContentRuntime(countyContent?: CountySiteContent) {
 
       const action = document.page.sections.find((section) => section.id === "home-action");
       const seedAction = seedDocument.page.sections.find((section) => section.id === "home-action");
+      const about = document.page.sections.find(section => section.id === "home-about");
+      const seedAbout = seedDocument.page.sections.find(section => section.id === "home-about")!;
+      if (about) {
+        about.blocks = about.blocks.flatMap(block => {
+          if (block.tag === "P" && block.text === "From Delaware River towns and established suburbs to farmland, the Pine Barrens, Delaware Bay, and the Atlantic shore, South Jersey changes considerably from county to county.") {
+            return [structuredClone(seedAbout.blocks[1])];
+          }
+          if (block.tag === "P" && block.text === "Explore local real estate, housing snapshots, schools, parks, transportation, shopping, dining, and the character of communities throughout the region.") return [];
+          if (block.tag === "A" && block.href === "/counties" && block.text === "Explore Counties") {
+            return structuredClone(seedAbout.blocks.filter(item => item.tag === "A"
+              && (item.href === "/counties" || !about.blocks.some(existing => existing.href === item.href))));
+          }
+          return [block];
+        });
+      }
+      for (const block of action?.blocks ?? []) {
+        if (block.tag === "P" && block.text === "Arthur Pisko Jr., a South Jersey REALTOR® with local roots, helps residential buyers and sellers understand the process, organize property-specific questions, and plan their next steps.") block.text = seedAction!.blocks[1].text;
+        if (block.tag === "A" && block.href === "/contact" && block.text === "Contact Arthur") block.text = "Ask about a property";
+      }
       if (action && seedAction && JSON.stringify(action.blocks) === JSON.stringify(defaultActionBlocks)) {
         action.blocks = structuredClone(seedAction.blocks);
       }
@@ -715,8 +778,36 @@ export function createManagedContentRuntime(countyContent?: CountySiteContent) {
         }
       }
       const buyerCard = document.insightIndex?.articles.find((card) => card.href === buyerGuidePath);
+      const index = document.insightIndex!;
+      if (index.title === "South Jersey Real Estate Guides") index.title = insightIndex.title;
+      if (index.introduction === "Practical, sourced guides for buying, selling, and researching property. South Jersey is the focus, and Arthur works with clients throughout New Jersey. Each guide shows when its underlying information was last substantively reviewed.") index.introduction = insightIndex.introduction;
+      for (const card of index.articles) {
+        const original = insightIndex.articles.find(item => item.href === card.href);
+        if (original?.storyDate && card.storyDate === undefined) card.storyDate = original.storyDate;
+        if (original && card.href === municipalGuidePath && card.summary === "A practical way to use municipal records, permits, certificates, zoning information, and official contacts in a home search.") card.summary = original.summary;
+      }
       if (buyerCard?.reviewedDate === previousBuyerReviewDate) buyerCard.reviewedDate = buyerAgencyReviewDate;
       document.insightIndexVersion = INSIGHT_INDEX_VERSION;
+    }
+    if (pageKey.startsWith("/insights/")) {
+      const guide = (normalized as ManagedPageDocument).insightArticle;
+      for (const section of guide?.sections ?? []) {
+        const revised = revisedHeadings.get(section.heading);
+        if (revised && insightArticles[pageKey]?.sections.some(original => original.heading === revised)) {
+          section.heading = revised;
+        }
+      }
+    }
+    if (pageKey === deptfordMallArticlePath || pageKey === gclGuidePath) {
+      const links = (normalized as ManagedPageDocument).insightArticle?.relatedLinks ?? [];
+      for (const link of links) {
+        const replacement = (seed as ManagedPageDocument).insightArticle!.relatedLinks.find(item => item.href.split("#")[0] === link.href);
+        if (replacement && (
+          (link.href === "/gloucester-county" && link.label === "Explore Gloucester County")
+          || (link.href === "/camden-county" && link.label === "Explore Camden County")
+          || (link.href === "/insights" && link.label === "Browse more Insights")
+        )) Object.assign(link, replacement);
+      }
     }
     if (pageKey === buyerGuidePath) {
       const article = (normalized as ManagedPageDocument).insightArticle;
@@ -753,6 +844,7 @@ export function createManagedContentRuntime(countyContent?: CountySiteContent) {
       const document = normalized as ManagedPageDocument;
       const storedVersion = isObject(value) ? value.municipalExampleVersion : undefined;
       const article = document.insightArticle;
+      if (article?.summary === "Municipal records can turn broad listing questions into focused parcel questions about permits, zoning, certificates, and intended uses.") article.summary = (seed as ManagedPageDocument).insightArticle!.summary;
       if (article && (typeof storedVersion !== "number" || !Number.isFinite(storedVersion) || storedVersion < 1)) {
         if (!article.sections.some(section => section.heading === municipalExample.heading)) {
           article.sections.push(structuredClone(municipalExample));
@@ -769,6 +861,32 @@ export function createManagedContentRuntime(countyContent?: CountySiteContent) {
         }
       }
       document.municipalExampleVersion = 1;
+    }
+    if (pageKey === "/insights" || pageKey.startsWith("/insights/")) {
+      const document = normalized as ManagedPageDocument;
+      const defaults = (seed as ManagedPageDocument).seo;
+      const version = isObject(value) ? value.seoVersion : undefined;
+      if (typeof version !== "number" || version < 1) {
+        if (document.insightIndex) {
+          if (document.seo.title === "Insights | South Jersey Real Estate Guides") {
+            document.seo.title = defaults.title;
+          }
+          if (document.seo.description === "Read sourced, evergreen guides to buying, selling, and researching property in New Jersey and across South Jersey.") {
+            document.seo.description = defaults.description;
+          }
+        }
+        if (document.insightArticle) {
+          const oldImage = pageKey === "/insights/preparing-to-sell-a-new-jersey-home"
+            ? "/assets/live/pitman-gloucester-jpg.webp" : defaultImage;
+          if (document.seo.image === oldImage) document.seo.image = defaults.image;
+          if (pageKey === municipalGuidePath
+            && document.insightArticle.sections.some(({ heading }) => heading === municipalExample.heading)
+            && document.seo.description === "Use municipal records, permits, certificates, and zoning information to research a New Jersey property before relying on an intended use.") {
+            document.seo.description = defaults.description;
+          }
+        }
+      }
+      document.seoVersion = 1;
     }
     return normalized;
   }
@@ -832,7 +950,7 @@ export function createManagedContentRuntime(countyContent?: CountySiteContent) {
 
   const unsupportedCommunityFacts = [
     /\bmedian (?:sale|sold|home|listing) price\b/i,
-    /\baverage property tax\b/i,
+    /\baverage (?:property tax|sale price|tax bill)\b/i,
     /\b(?:crime|school) ratings?\b/i,
     /\b\d+(?:\.\d+)?%/,
   ];
@@ -969,7 +1087,7 @@ export function createManagedContentRuntime(countyContent?: CountySiteContent) {
         }
         if (
           typeof child === "string"
-          && ["publishedDate", "reviewedDate"].includes(key)
+          && (["publishedDate", "reviewedDate"].includes(key) || (key === "storyDate" && child !== ""))
           && !isValidDateStamp(child)
         ) {
           throw new Error(`${fieldLabelForValidation(key)} at ${[...path, key].join(" → ")} must use YYYY-MM-DD.`);
@@ -1046,6 +1164,7 @@ export function createManagedContentRuntime(countyContent?: CountySiteContent) {
         ? [
           SITEWIDE_CONTENT_KEY,
           pageKey,
+          ...(pageKey === "/" ? ["/insights"] : []),
           ...(pageKey === "/counties" ? countyNav.map((county) => county.path) : []),
           ...(pageKey === "/insights" ? managedPageSeeds.filter((document) => document.insightArticle).map((document) => document.page.path) : []),
         ]

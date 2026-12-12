@@ -77,7 +77,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
 }
 
 function isInternalField(key: string, path: Array<string | number>) {
-  return ["id", "kind", "storagePath", "thumbnail", "thumbnailPath", "insightIndexVersion", "insightContactLinksVersion", "insightAgentGuideLinksVersion", "countyGuideLinksVersion", "communitySummariesVersion", "municipalExampleVersion"].includes(key)
+  return ["id", "kind", "storagePath", "thumbnail", "thumbnailPath", "seoVersion", "insightIndexVersion", "insightContactLinksVersion", "insightAgentGuideLinksVersion", "countyGuideLinksVersion", "communitySummariesVersion", "communityDetailsVersion", "municipalExampleVersion"].includes(key)
     || (["path", "title"].includes(key) && path.join(".") === "page");
 }
 
@@ -229,7 +229,7 @@ function PrimitiveField({
     );
   }
 
-  if (["accessed", "publishedDate", "reviewedDate"].includes(fieldKey) && typeof value === "string") {
+  if (["accessed", "publishedDate", "reviewedDate", "storyDate"].includes(fieldKey) && typeof value === "string") {
     return (
       <label className="wide" htmlFor={id}>
         {label}
@@ -409,9 +409,12 @@ function ObjectFields({
   depth = 0,
 }: RecursiveProps) {
   if (!isObject(value)) return null;
+  const fields = path.length === 3 && path[0] === "insightIndex" && path[1] === "articles"
+    ? { ...value, storyDate: value.storyDate ?? "" }
+    : value;
   return (
     <div className={`admin-document-fields depth-${Math.min(depth, 3)}`}>
-      {Object.entries(value).map(([key, child]) => {
+      {Object.entries(fields).map(([key, child]) => {
         if (isInternalField(key, path)) return null;
         const childPath = [...path, key];
         if (key === "src" && typeof child === "string") {

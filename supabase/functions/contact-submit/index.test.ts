@@ -201,7 +201,7 @@ describe("contact request and notification safety", () => {
   }
 
   it("requests the existing Brevo confirmation with only the opted-in inquiry email", async () => {
-    const request = newsletterInquiry({ newsletterOptIn: true });
+    const request = newsletterInquiry({ phone: "", newsletterOptIn: true });
     mockAcceptedInquiry();
     rpc.mockResolvedValue({ data: true, error: null });
     expectedFetchCalls = 2;
@@ -239,6 +239,31 @@ describe("contact request and notification safety", () => {
       p_attempt_id: claim.p_attempt_id,
       p_provider_status: "confirmation_requested",
     });
+  });
+
+  it("accepts a regional phone-only request without a newsletter operation", async () => {
+    const request = newsletterInquiry({ email: "", phone: "+1 (856) 555-0100" });
+    mockAcceptedInquiry();
+    const response = await handleRequest(request);
+    expect(response.status).toBe(201);
+    expect(await response.json()).not.toHaveProperty("newsletterConfirmation");
+    expect(rpc).toHaveBeenCalledOnce();
+    expect(rpc).toHaveBeenCalledWith("begin_contact_inquiry_from_site", expect.objectContaining({
+      p_email: null,
+      p_phone: "+1 (856) 555-0100",
+      p_source_origin: "https://southjerseyreal.estate",
+      p_email_hash: createHmac("sha256", environment.CONTACT_AUDIT_HMAC_KEY)
+        .update("contact-phone:v1\0" + "8565550100").digest("hex"),
+    }));
+  });
+
+  it("rejects a regional phone-only newsletter request before processing the inquiry", async () => {
+    const request = newsletterInquiry({ newsletterOptIn: true, email: "" });
+    expectedFetchCalls = 0;
+    const response = await handleRequest(request);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ code: "invalid_email" });
+    expect(rpc).not.toHaveBeenCalled();
   });
 
   it.each([undefined, false, "true"])("skips the newsletter confirmation for opt-in %j", async (newsletterOptIn) => {

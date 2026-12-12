@@ -56,7 +56,8 @@ async function expectPrintedContent(page: Page, path: string) {
   await expect(printedArticle.locator(".insight-article-notice")).toHaveText(article.notice);
   await expect(printedArticle).toContainText(`By ${article.author}`);
   await expect(printedArticle).toContainText(article.category);
-  await expect(printedArticle).toContainText(`Reviewed ${dateLabel(article.reviewedDate)}`);
+  const reviewLabel = path.endsWith("/municipal-records-permits-and-zoning") ? "Full guide reviewed" : "Reviewed";
+  await expect(printedArticle).toContainText(`${reviewLabel} ${dateLabel(article.reviewedDate)}`);
 
   const sections = page.locator(".insight-article-body > section:not(.insight-sources)");
   await expect(sections).toHaveCount(article.sections.length);

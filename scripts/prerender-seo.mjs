@@ -38,16 +38,16 @@ let responsiveImagesModule;
 let prerenderContentModule;
 let prerenderCommunitiesModule;
 let countySectionsModule;
-let prerenderInsightsModule;
+let prerenderPagesModule;
 try {
-  [seoModule, siteEditorModule, responsiveImagesModule, prerenderContentModule, prerenderCommunitiesModule, countySectionsModule, prerenderInsightsModule] = await Promise.all([
+  [seoModule, siteEditorModule, responsiveImagesModule, prerenderContentModule, prerenderCommunitiesModule, countySectionsModule, prerenderPagesModule] = await Promise.all([
     vite.ssrLoadModule("/src/content/seo.ts"),
     vite.ssrLoadModule("/src/content/siteEditor.ts"),
     vite.ssrLoadModule("/src/content/responsiveImages.ts"),
     vite.ssrLoadModule("/src/content/prerenderContent.ts"),
     vite.ssrLoadModule("/src/content/prerenderCommunities.ts"),
     vite.ssrLoadModule("/src/content/countySections.ts"),
-    vite.ssrLoadModule("/src/content/prerenderInsights.tsx"),
+    vite.ssrLoadModule("/src/content/prerenderPages.tsx"),
   ]);
 } finally {
   await vite.close();
@@ -67,7 +67,7 @@ const { buildHomeHeroPreloadScript, LIGHT_HOME_HERO_SRC } = responsiveImagesModu
 const { loadPublishedBuildRows, requiresPublishedBuildContent } = prerenderContentModule;
 const { renderCountyCommunities } = prerenderCommunitiesModule;
 const { isTownSection } = countySectionsModule;
-const { renderInsights } = prerenderInsightsModule;
+const { renderLatestStories, renderStaticPage } = prerenderPagesModule;
 
 const htmlEscape = (value) => String(value)
   .replaceAll("&", "&amp;")
@@ -177,27 +177,6 @@ const prerenderParagraphs = (document, description) => {
       if (String(block.tag).toUpperCase() === "P") addUniqueText(values, block.text);
     }
   }
-  for (const structuredBody of [document.comparisonGuide, document.resourcePage]) {
-    if (!structuredBody) continue;
-    addUniqueText(values, structuredBody.intro);
-    addUniqueText(values, structuredBody.supportText);
-    addUniqueText(values, structuredBody.closingText);
-  }
-  if (document.newsletter) {
-    addUniqueText(values, document.newsletter.introduction);
-    addUniqueText(values, document.newsletter.note);
-  }
-  if (document.insightIndex) {
-    addUniqueText(values, document.insightIndex.introduction);
-    for (const article of document.insightIndex.articles || []) addUniqueText(values, article.summary);
-  }
-  if (document.insightArticle) {
-    addUniqueText(values, document.insightArticle.summary);
-    addUniqueText(values, document.insightArticle.notice);
-    for (const section of document.insightArticle.sections || []) {
-      for (const paragraph of section.paragraphs || []) addUniqueText(values, paragraph);
-    }
-  }
   return values.filter((value) => value !== description).slice(0, 3);
 };
 
@@ -253,8 +232,14 @@ const renderBrokerageDisclosure = () => `
 
 const renderPublicShell = (document, seo) => {
   const links = prerenderLinks(seo.canonicalPath, document);
-  const paragraphs = prerenderParagraphs(document, seo.description);
-  const insightContent = renderInsights(document);
+  const content = renderStaticPage(document);
+  const footerLinks = [];
+  for (const group of publicContent.sitewide.footer.linkGroups) {
+    for (const link of group.links) {
+      addInternalLink(footerLinks, publicContent.pages, link.label, link.path, seo.canonicalPath);
+    }
+  }
+  const related = links.length ? `<nav aria-label="Related pages"><h2>Explore this website</h2><ul>${links.map((link) => `<li><a href="${htmlEscape(link.href)}">${htmlEscape(link.label)}</a></li>`).join("")}</ul></nav>` : "";
   return `<header class="site-header">
         <a class="brand" href="/">${htmlEscape(siteName)}</a>
         <nav class="desktop-nav" aria-label="Primary navigation">
@@ -262,21 +247,24 @@ const renderPublicShell = (document, seo) => {
         </nav>
       </header>
       <main id="page" data-seo-prerendered="true">
-        ${insightContent || `<div class="standard-page">
+        ${content || `<div class="standard-page">
           <section class="section text-section">
             <div>
               <p class="section-eyebrow">${htmlEscape(siteName)}</p>
               <h1>${htmlEscape(document.page?.title || seo.pageName)}</h1>
               <p>${htmlEscape(seo.description)}</p>
-              ${paragraphs.map((paragraph) => `<p>${htmlEscape(paragraph)}</p>`).join("\n              ")}
-              ${links.length ? `<nav aria-label="Related pages"><h2>Explore this website</h2><ul>${links.map((link) => `<li><a href="${htmlEscape(link.href)}">${htmlEscape(link.label)}</a></li>`).join("")}</ul></nav>` : ""}
+              ${prerenderParagraphs(document, seo.description).map((paragraph) => `<p>${htmlEscape(paragraph)}</p>`).join("\n              ")}
+              ${related}
             </div>
           </section>
           ${renderCountyCommunities(document.page)}
+          ${seo.canonicalPath === "/" ? renderLatestStories(publicContent.pages.get("/insights")?.insightIndex?.articles || []) : ""}
         </div>`}
+        ${content && !document.insightArticle && !document.insightIndex ? `<section class="section text-section">${related}</section>` : ""}
       </main>
       <footer class="site-footer">
         <div class="site-footer-brand">${renderBrokerageDisclosure()}</div>
+        <nav aria-label="Footer navigation">${footerLinks.map((link) => `<a href="${htmlEscape(link.href)}">${htmlEscape(link.label)}</a>`).join(" ")}</nav>
       </footer>`;
 };
 

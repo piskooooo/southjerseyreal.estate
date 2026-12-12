@@ -128,7 +128,7 @@ test.describe("compliance route crawl", () => {
 
 test("approved SEO guidance is visible and crawlable on the homepage and selected county pages", async ({ page }) => {
   await openHydratedRoute(page, "/");
-  await expect(page.getByText("Arthur Pisko Jr., a South Jersey REALTOR® with local roots", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("I'm Arthur Pisko Jr. I grew up in Deptford", { exact: false }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Read Buyer and Seller Guides" })).toHaveAttribute("href", "/insights");
   await expect(page.getByRole("link", { name: "Contact Arthur" })).toHaveAttribute("href", "/contact");
 
@@ -155,16 +155,16 @@ test("homepage merges its regional introduction and buyer-seller actions into tw
 
   const welcomeHero = page.locator(".home-welcome-hero");
   await expect(welcomeHero).toBeVisible();
-  await expect(welcomeHero.getByText("Welcome to South Jersey Real Estate", { exact: false })).toBeVisible();
-  await expect(welcomeHero.getByText("From Delaware River towns and established suburbs", { exact: false })).toBeVisible();
-  await expect(welcomeHero.getByRole("link", { name: "Explore Counties" })).toHaveAttribute("href", "/counties");
+  await expect(welcomeHero.getByText("Explore the towns of South Jersey", { exact: false })).toBeVisible();
+  await expect(welcomeHero.getByText("I grew up in Deptford", { exact: false })).toBeVisible();
+  await expect(welcomeHero.getByRole("link", { name: "Find a Town" })).toHaveAttribute("href", "/counties");
 
   const guidanceRow = page.locator(".home-guidance-teaser");
   await expect(guidanceRow).toBeVisible();
   await expect(guidanceRow.locator("img")).toHaveAttribute("alt", /Brick storefronts/);
   await expect(guidanceRow.getByRole("heading", { name: "Buying or selling in South Jersey?" })).toBeVisible();
   await expect(guidanceRow.getByRole("link", { name: "Read Buyer and Seller Guides" })).toHaveAttribute("href", "/insights");
-  await expect(guidanceRow.getByRole("link", { name: "Contact Arthur" })).toHaveAttribute("href", "/contact");
+  await expect(guidanceRow.getByRole("link", { name: "Ask about a property" })).toHaveAttribute("href", "/contact");
 
   await expect(page.locator(".section-actions-home-guidance")).toHaveCount(0);
 });
@@ -231,7 +231,7 @@ test("prerendered breadcrumbs use the site hierarchy and omit a one-item home tr
 
 test("Insights publishes an editable guide library with article metadata and sources", async ({ page }) => {
   await openHydratedRoute(page, "/insights");
-  await expect(page.getByRole("heading", { level: 1, name: "South Jersey Real Estate Guides" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Guides & Local Stories" })).toBeVisible();
   await expect(page.locator(".insight-card")).toHaveCount(insightIndex.articles.length);
 
   await page.getByRole("link", { name: "A First Look at the New Jersey Homebuying Process" }).click();

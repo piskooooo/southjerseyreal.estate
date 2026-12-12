@@ -31,12 +31,23 @@ export const zoningDirectorySource: ContentBlock = {
 };
 
 // Exact excerpt from the October 20 Drive issue. No private handoff or reader data.
-export const newsletterSample = {
+export const octoberNewsletterSample = {
   visible: true,
   heading: "A taste of the newsletter",
   dateLabel: "Excerpt · October 20, 2026",
   paragraphs: [
     "For buyers, compare the full payment and the terms available on the specific home. For sellers, look closely at nearby competing listings and recent sales before setting a price.",
     "A little more flexibility can help both sides reach a workable agreement. The best starting point is still the property, the neighborhood, and the numbers that fit your situation.",
+  ],
+};
+
+// From the December 8 issue, retaining attribution and the status at publication.
+export const newsletterSample = {
+  visible: true,
+  heading: "Glassboro approves a new Heritage’s store near Route 55",
+  dateLabel: "Excerpt · December 8, 2026",
+  paragraphs: [
+    "42 Freeway reported that Glassboro’s Planning Board gave final borough approval on December 1 for a Heritage’s Dairy Store at Aura and Ellis Mill Roads, near Route 55.",
+    "Additional county or state approvals related to roadway access may still be needed, and no development timeline has been announced. For nearby residents, the practical items to watch are driveway access, traffic movement, stormwater work, and when construction actually begins.",
   ],
 };

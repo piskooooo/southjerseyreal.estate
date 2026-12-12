@@ -108,7 +108,7 @@ describe("prepared public content loading", () => {
     vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "fixture-public-key");
   };
 
-  it("retains the Home request scope without loading county material", async () => {
+  it("gets the story list with Home without loading individual articles or county material", async () => {
     configure();
     const loader = vi.fn(async () => countySiteContent);
     const client = createPublicSiteContent({ loadCountyContent: loader });
@@ -118,7 +118,7 @@ describe("prepared public content loading", () => {
     expect(content).toEqual(client.seedPublicSiteContent());
     expect(loader).not.toHaveBeenCalled();
     expect(fetchContent).toHaveBeenCalledTimes(1);
-    expect(new URL(fetchContent.mock.calls[0][0]).searchParams.get("page_key")).toBe(`in.(${SITEWIDE_CONTENT_KEY},/)`);
+    expect(new URL(fetchContent.mock.calls[0][0]).searchParams.get("page_key")).toBe(`in.(${SITEWIDE_CONTENT_KEY},/,/insights)`);
   });
 
   it("waits for county seeds, then merges all seven accepted county documents in one request", async () => {

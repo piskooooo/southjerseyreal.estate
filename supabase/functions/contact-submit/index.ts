@@ -9,6 +9,7 @@ import {
   CONTACT_TURNSTILE_ACTION,
   type ContactRequestBody,
   MAX_CONTACT_REQUEST_BYTES,
+  REGIONAL_CONTACT_ORIGINS,
   validateContactRequest,
 } from "./validation.ts";
 
@@ -16,13 +17,6 @@ const TURNSTILE_SITEVERIFY_ENDPOINT =
   "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const SUCCESS_MESSAGE =
   "Thanks. Your message has been received, and I will get back to you as soon as I can.";
-const DEFAULT_ALLOWED_ORIGINS = [
-  "https://southjerseyreal-estate.pages.dev",
-  "https://southjerseyreal.estate",
-  "https://www.southjerseyreal.estate",
-  "http://localhost:5173",
-  "http://127.0.0.1:5173",
-];
 const DEFAULT_EXPECTED_HOSTNAMES = [
   "southjerseyreal-estate.pages.dev",
   "southjerseyreal.estate",
@@ -375,7 +369,7 @@ Deno.serve(async (request) => {
   const origin = request.headers.get("origin");
   const allowedOrigins = commaSeparatedEnv(
     "CONTACT_ALLOWED_ORIGINS",
-    DEFAULT_ALLOWED_ORIGINS,
+    REGIONAL_CONTACT_ORIGINS,
   );
   const allowedOrigin = origin && allowedOrigins.has(origin) ? origin : null;
 
@@ -492,9 +486,7 @@ Deno.serve(async (request) => {
       throw new Error("The inquiry ID was not returned.");
     }
 
-    // Custom contact origins can include another site with its own form.
-    const newsletterRequest = validation.value.newsletterOptIn && email !== null &&
-        DEFAULT_ALLOWED_ORIGINS.includes(allowedOrigin)
+    const newsletterRequest = validation.value.newsletterOptIn && email !== null
       ? requestInquiryNewsletterConfirmation(
         admin,
         acceptance,

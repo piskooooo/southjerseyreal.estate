@@ -1,4 +1,5 @@
 import { compliance } from "./content/compliance";
+import { contactMethods } from "../supabase/functions/contact-submit/validation";
 
 const supabaseUrl = String(import.meta.env.VITE_SUPABASE_URL || "")
   .trim()
@@ -124,11 +125,24 @@ export async function subscribeToNewsletter(input: {
   };
 }
 
+export function contactReplyError(
+  inquiry: { email: FormDataEntryValue | null; phone: FormDataEntryValue | null },
+  newsletterOptIn: boolean,
+) {
+  const methods = contactMethods(inquiry, newsletterOptIn ? "email" : "either");
+  if (!("code" in methods)) return null;
+  return {
+    field: methods.code === "invalid_phone" ? "phone" : "email",
+    message: contactErrorMessage(new CloudFormError(methods.code)),
+  };
+}
+
 export function contactErrorMessage(error: unknown): string {
   const code = error instanceof CloudFormError ? error.code : "unknown";
   if (code === "invalid_name") return "Enter your first and last name and try again.";
+  if (code === "missing_contact") return "Enter an email address or phone number so I can reply.";
   if (code === "invalid_email") return "Enter a valid email address and try again.";
-  if (code === "invalid_phone") return "Check the phone number and try again.";
+  if (code === "invalid_phone") return "Enter a phone number with 7 to 15 digits.";
   if (code === "invalid_interest") return "Choose what you would like help with.";
   if (["invalid_message", "invalid_request"].includes(code)) {
     return "Enter a message under 5,000 characters and try again.";

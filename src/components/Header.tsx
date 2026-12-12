@@ -80,6 +80,11 @@ export function Header({ brandName, content, currentPath, navigate, onToggleThem
     countiesPath,
     socialLinks,
   } = content;
+  const mobilePriority = [
+    { label: contactLabel, path: "/contact" },
+    { label: countiesPath === "/counties" ? "Find a Town" : countiesLabel, path: countiesPath },
+    ...connectLinks.filter(item => item.path === "/insights"),
+  ];
 
   useEffect(() => {
     const closeFromOutside = (event: PointerEvent) => {
@@ -323,6 +328,16 @@ export function Header({ brandName, content, currentPath, navigate, onToggleThem
       </div>
 
       <div id="mobile-menu" className={`mobile-menu ${menuOpen ? "is-open" : ""}`}>
+        <div className="mobile-priority">
+          {mobilePriority.map(item => (
+            <a key={item.path} href={item.path} onClick={event => {
+              trackLinkClick(item.path, item.label, "mobile_nav");
+              if (!isInternal(item.path) || !shouldHandleInternalNavigation(event)) return;
+              event.preventDefault();
+              go(item.path);
+            }}>{item.label}</a>
+          ))}
+        </div>
         <div>
           <a className="mobile-menu-heading" href={countiesPath} onClick={(event) => {
             trackLinkClick(countiesPath, countiesLabel, "mobile_hub");
@@ -349,7 +364,7 @@ export function Header({ brandName, content, currentPath, navigate, onToggleThem
             event.preventDefault();
             go(connectPath);
           }}>{connectLabel}</a>
-          {connectLinks.map((item) => (
+          {connectLinks.filter(item => !mobilePriority.some(link => link.path === item.path)).map((item) => (
             <a key={item.path} href={item.path} onClick={(event) => {
               trackLinkClick(item.path, item.label, "mobile_nav");
               if (isInternal(item.path) && shouldHandleInternalNavigation(event)) {

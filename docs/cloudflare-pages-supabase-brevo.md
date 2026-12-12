@@ -1,13 +1,13 @@
 # Cloudflare Pages, Supabase, and Brevo
 
-Last reviewed: October 18, 2026 (complete Insights prerendering)
+Contact reply guidance updated December 11, 2026. Insights prerendering reviewed October 18, 2026.
 
 This is the production deployment guide for `southjerseyreal.estate`. It intentionally records resource names and public identifiers, but never secret values, contact submissions, or subscriber data.
 
 The September 4 audit corrections were released September 5 in `3773f6a` and
 `4150a58`. GitHub tests, Cloudflare Pages deployments, and independent checks of
-the canonical production site passed. The active `contact-submit` function's
-downloaded source matches `4150a58`, including the notification retry safeguard
+the canonical production site passed. The downloaded `contact-submit` source
+at that release matched `4150a58`, including the notification retry safeguard
 and the existing production fallback origin/hostname policy. Configured
 allowlists and secrets were preserved. The labeled preview delivery check and
 test-record cleanup also passed; `docs/project-todo.md` records the evidence.
@@ -153,14 +153,14 @@ traffic cannot be retrospectively assigned to individual expandable towns.
 County prerendering includes each accepted town heading, summary, and dated
 source note in readable initial HTML, with the same readable town anchor and
 section key as the interactive page. It uses the normalized published page
-document; it must not restore towns or overwrite edits from a separate seed
-list. The text fallback omits historical detail paragraphs, images, and inert
-expand/collapse controls. The interactive app replaces the fallback at startup.
+document and preserves town removals and edits. Native disclosure controls
+include the accepted detail paragraphs alongside the town's sources and
+related reading. The interactive app adds images and bulk controls at startup.
 Where a verified master plan is available, both renderers link to it using the
 county path and existing town section ID. Interactive cards show the link in
 the expanded details, or directly on a summary-only card.
 
-Insights route HTML uses the existing directory and article components at build
+The Guides & Local Stories routes use the directory and article components at build
 time. It includes every accepted guide card and the complete article headings,
 paragraphs, working checklists, sources, review dates, and related links. The
 build uses the normalized published documents, preserving owner edits, ordering,
@@ -179,6 +179,11 @@ town order, and removed cards are preserved. The internal
 reverts from being replaced again after saving. The editor hides that marker.
 The Markdown source and generated JSON remain the source of the reviewed
 introductions; never regenerate the comparison baseline from new prose.
+The separate `communityDetailsVersion` upgrade compares exact historical
+fields by town ID against `legacyCommunityDetails.json`. It replaces unchanged
+details and appends verified sources for the new figures. The [community
+review](community-profile-drafts.md#december-11-2026-expanded-detail-review)
+explains the sources, omissions and regeneration process.
 See `docs/project-todo.md` for the rewrite's review and publication status.
 
 Cloudflare Pages production builds are identified by `CF_PAGES=1` together with
@@ -361,30 +366,42 @@ as a database-test failure.
 
 ## View Private Contact Inquiries
 
-### Personal site reply options
+### Regional and personal site reply options
 
-Release `20261211220000_personal_contact_methods.sql` before the matching
-`contact-submit` function, then the personal site after delivery verification.
-The migration keeps the service-only RPC signatures. Only the exact
-`https://arthurpisko.realtor` origin may omit one contact field. The Edge
-Function validates the allowed origin against the Turnstile hostname before
-storage. Regional and legacy callers still need both fields.
+Apply `20261212011000_regional_contact_methods.sql` after
+`20261211220000_personal_contact_methods.sql`, deploy `contact-submit` with
+`--no-verify-jwt`, verify delivery, then release the regional frontend.
+Both migrations preserve the service-only RPC signatures. The Edge Function
+checks the request origin against the configured allowlist and the verified
+Turnstile hostname. Keep those settings intact.
+
+Visitors can give an email address, a phone number, or both on the regional
+site and `https://arthurpisko.realtor`. The regional origins are the HTTPS
+apex, `www`, and `southjerseyreal-estate.pages.dev`, plus the existing HTTP
+development origins `localhost:5173` and `127.0.0.1:5173` when allowed.
+Legacy calls and other origins still require both fields. Each supplied
+method must pass validation on the two sites. Regional newsletter signup
+requires a valid email, an explicit check of the optional box and email
+confirmation. The personal site cannot request newsletter signup.
+
+Regional links may preselect a topic with `/contact?topic=buy`, `sell`,
+`both`, `question`, `providers` or `advertising`. Visitors can always change
+the selection. Unknown values leave the topic empty.
 
 An unused contact field is stored as NULL. Email retains its rate limit when
 present. Otherwise the existing `p_email_hash` argument carries a separate
 phone HMAC based on digits without a leading US country code for 11-digit
 numbers starting with 1. Client limits and retention are unchanged.
-Phone-only notifications omit Reply-To. The personal site cannot opt into
-the regional newsletter.
+Phone-only notifications omit Reply-To.
 
 Run the rollback-only `supabase/tests/contact-method-regression.sql` in an
 isolated test database alongside the source and outcome checks. For a real
-preview, verify each single-method path with a labeled test and confirm inbox
-receipt, notification routing, no signup and scoped cleanup. A localhost
-origin alone correctly retains the two-field rule. Do not expand the
-production allowlist for testing. If reverting, restore the personal frontend
-first and keep the compatible receiver for outstanding notifications and
-single-method records. Never restore NOT NULL constraints over those records.
+preview, verify each single-method path with a labeled test, leaving signup
+unchecked. Confirm inbox receipt, notification routing, no signup and scoped
+cleanup. Do not expand the production allowlist for testing. If reverting,
+restore the affected frontend first and keep the compatible receiver for
+outstanding notifications and single-method records. Never restore NOT NULL
+constraints over those records.
 
 ### Source attribution and delivery evidence
 

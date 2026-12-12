@@ -119,62 +119,79 @@
   },
   {
     "path": "/insights",
-    "title": "Insights | South Jersey Real Estate Guides",
-    "description": "Read sourced, evergreen guides to buying, selling, and researching property in New Jersey and across South Jersey.",
+    "title": "Guides & Local Stories | South Jersey Real Estate",
+    "description": "Explore South Jersey’s history and transportation through local stories, or use practical guides to buying, selling and researching a New Jersey home.",
     "image": "/assets/live/pitman-gloucester-jpg.webp",
     "priority": "0.75"
   },
   {
     "path": "/insights/new-jersey-homebuying-process",
+    "image": "/assets/social/homebuying.png",
+    "shareHeading": "Buying a home\nin New Jersey",
     "title": "New Jersey Homebuying Process | South Jersey Real Estate",
     "description": "Follow the New Jersey homebuying process from budgeting and representation through offers, due diligence, mortgage disclosures, and closing.",
     "priority": "0.65"
   },
   {
     "path": "/insights/preparing-to-sell-a-new-jersey-home",
+    "image": "/assets/social/selling.png",
+    "shareHeading": "Getting ready\nto sell a home\nin New Jersey",
     "title": "Preparing to Sell a New Jersey Home | Practical Guide",
     "description": "Use a practical New Jersey pre-listing checklist for property records, disclosures, repairs, pricing discussions, launch, and offer review.",
-    "image": "/assets/live/pitman-gloucester-jpg.webp",
     "priority": "0.65"
   },
   {
     "path": "/insights/researching-a-south-jersey-property",
+    "image": "/assets/social/property-research.png",
+    "shareHeading": "Looking beyond\nthe listing",
     "title": "Research a South Jersey Property Beyond the Listing",
     "description": "Research a South Jersey property using parcel records, municipal information, flood resources, environmental maps, and recurring-cost questions.",
     "priority": "0.65"
   },
   {
     "path": "/insights/home-inspections-and-repair-questions",
+    "image": "/assets/social/inspections.png",
+    "shareHeading": "Home inspections\nand repair\nquestions",
     "title": "Home Inspections and Repair Questions | New Jersey Guide",
     "description": "Use inspections, specialist questions, repair records, and contract deadlines to evaluate a New Jersey property with care.",
     "priority": "0.65"
   },
   {
     "path": "/insights/municipal-records-permits-and-zoning",
+    "image": "/assets/social/municipal-records.png",
+    "shareHeading": "Permits, zoning\nand municipal\nrecords",
     "title": "Municipal Records, Permits, and Zoning | Home Search Guide",
-    "description": "Use municipal records, permits, certificates, and zoning information to research a New Jersey property before relying on an intended use.",
+    "description": "Learn how to check a New Jersey property’s permits and zoning. Follow a Cherry Hill example involving an existing deck and a proposed shed.",
     "priority": "0.65"
   },
   {
     "path": "/insights/questions-before-choosing-a-community",
+    "image": "/assets/social/communities.png",
+    "shareHeading": "Choosing a\nSouth Jersey\ncommunity",
     "title": "Questions Before Choosing a South Jersey Community",
     "description": "A neutral, practical framework for researching South Jersey communities and evaluating a property's fit for your own needs.",
     "priority": "0.6"
   },
   {
     "path": "/insights/coastal-property-due-diligence",
+    "image": "/assets/social/coastal-property.png",
+    "shareHeading": "What to check\nbefore buying\nat the Shore",
     "title": "Coastal Property Due Diligence | South Jersey Guide",
     "description": "Research flood, insurance, permits, condition, and intended-use questions for a coastal or shore-area property in South Jersey.",
     "priority": "0.65"
   },
   {
     "path": "/insights/wells-septic-acreage-and-environmental-constraints",
+    "image": "/assets/social/wells-septic.png",
+    "shareHeading": "Wells, septic\nsystems and\nacreage",
     "title": "Wells, Septic, Acreage, and Environmental Questions | NJ Guide",
     "description": "Research private wells, septic systems, acreage, land-use questions, and environmental constraints before buying a New Jersey property.",
     "priority": "0.65"
   },
   {
     "path": "/insights/before-deptford-mall",
+    "image": "/assets/social/deptford.png",
+    "shareHeading": "Before Deptford\nMall, there was\nfarmland",
     "title": "Before Deptford Mall, There Was Farmland",
     "description": "See the 1970 aerial of the future Deptford Mall site and follow how farmland became a Gloucester County shopping district through 2000.",
     "changefreq": "yearly",
@@ -182,6 +199,8 @@
   },
   {
     "path": "/insights/glassboro-camden-line",
+    "image": "/assets/social/glassboro-camden.png",
+    "shareHeading": "The proposed\nGlassboro–\nCamden Line",
     "title": "Glassboro–Camden Line: Proposed Stations and Route Map",
     "description": "Explore proposed Glassboro–Camden Line station locations, an interactive GCL map, and property research questions for the rail corridor.",
     "changefreq": "monthly",
@@ -189,6 +208,8 @@
   },
   {
     "path": "/insights/working-with-a-real-estate-agent-in-new-jersey",
+    "image": "/assets/social/agent.png",
+    "shareHeading": "Working with\na New Jersey\nreal estate agent",
     "title": "Working with a Real Estate Agent in New Jersey | Benefits & Costs",
     "description": "Compare the benefits, costs, agreements, representation choices, and limitations of working with a New Jersey real estate agent.",
     "priority": "0.65"

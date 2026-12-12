@@ -116,6 +116,26 @@ describe("consent-gated GA4 tracking", () => {
     );
   });
 
+  it.each([["sell", "?topic=sell"], ["other", ""], ["person%40example.com", ""]])("keeps only known form topics in browser history and none in analytics (%s)", async (topic, search) => {
+    const { setAnalyticsConsent, trackPageView } = await import("./analytics");
+    window.history.replaceState({}, "", `/contact?topic=${topic}&email=person%40example.com`);
+    setAnalyticsConsent("granted");
+    trackPageView("/contact", "Contact");
+    expect(window.location.search).toBe(search);
+    expect(JSON.stringify(queuedCommands())).not.toMatch(/topic|person(@|%40)/);
+  });
+
+  it("overrides the default location on custom events for a preselected topic", async () => {
+    const { setAnalyticsConsent, trackEvent, trackPageView } = await import("./analytics");
+    window.history.replaceState({}, "", "/contact?topic=buy&utm_source=guide");
+    setAnalyticsConsent("granted");
+    trackPageView("/contact", "Contact");
+    trackEvent("test_event", { form_name: "contact" });
+    expect(queuedCommands().at(-1)).toEqual([
+      "event", "test_event", { form_name: "contact", page_location: `${window.location.origin}/contact?utm_source=guide` },
+    ]);
+  });
+
   it("keeps the Tag Assistant token out of page locations while marking debug events", async () => {
     const { setAnalyticsConsent, trackEvent, trackPageView } = await import("./analytics");
 

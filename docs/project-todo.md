@@ -1,6 +1,6 @@
 # South Jersey Real Estate Project Checklist
 
-Last reviewed on December 11, 2026, for the owner-selected site review.
+Last reviewed on December 11, 2026, for the seven local stories below.
 
 **Roadmap status: Complete.** The selected roadmap closed on August 7, 2026.
 The owner separately selected the September 4 audit corrections below. Their
@@ -18,6 +18,37 @@ Use this file as the source of truth for project status and any future selected
 work on `southjerseyreal.estate`. Check an item only after completing its
 **Done when** test. Never place passwords, SMTP credentials, webhook URLs, lead
 data, or other secrets in this file.
+
+## December 11, 2026 local stories
+
+Arthur authorized publishing all seven articles before scheduling their
+Monday Facebook and Instagram posts. [Cloudflare Pages](https://314a51c3.southjerseyreal-estate.pages.dev/insights)
+deployed `5e313e4` at 11:45 p.m. Eastern. All 505 unit tests and 217 browser
+checks passed locally. No GitHub Actions run started for the release.
+
+Each canonical URL returned 200, allowed indexing, appeared in the sitemap
+and had a working directory link and sharing image. Each matched the
+production deployment. Buffer confirmed a separate automatic feed post
+on each channel for every date below at 10 a.m. Eastern. The dates identify
+scheduled posts. Publication on the networks is still in the future.
+
+Google initially reported all seven URLs unknown. All seven passed the
+Search Console live test on December 11. Google confirmed two requests
+before the daily quota prevented the third.
+
+| Monday | Article published December 11 | Search Console on December 11 |
+| --- | --- | --- |
+| Dec 21, 2026 | [Pitman Grove](https://southjerseyreal.estate/insights/pitman-grove) | Indexing requested |
+| Dec 28, 2026 | [Paulsboro lighthouse](https://southjerseyreal.estate/insights/paulsboro-lighthouse) | Indexing requested |
+| Jan 4, 2027 | [PATCO’s first ride](https://southjerseyreal.estate/insights/patco-first-ride) | Quota exceeded, request declined |
+| Jan 11, 2027 | [Haddonfield dinosaur](https://southjerseyreal.estate/insights/haddonfield-dinosaur) | Request pending quota |
+| Jan 18, 2027 | [Camden’s Nipper windows](https://southjerseyreal.estate/insights/camden-nipper) | Request pending quota |
+| Jan 25, 2027 | [Glassboro’s name](https://southjerseyreal.estate/insights/glassboro-name) | Request pending quota |
+| Feb 1, 2027 | [Woodbury master plan](https://southjerseyreal.estate/insights/woodbury-master-plan) | Request pending quota |
+
+Recheck these URLs at the next release or SEO review. Check the index,
+Google’s canonical choice and previous requests before submitting any
+remaining eligible URL when quota is available.
 
 ## Newsletter signup and sample review
 
@@ -65,13 +96,15 @@ editor, disclosure structure, town finder and article URLs remain in place.
 
 Cloudflare Pages deployed `67c662e` on December 11, 2026. All three URLs below
 passed Google's live test. Search Console confirmed one indexing request per URL.
-Recheck the index records at the next page release or SEO review.
+At the December 11 local story release, URL Inspection confirmed all three
+were indexed with the inspected URL as Google's canonical. No repeat
+requests were made.
 
 | Canonical URL | December 11 index record before the request | Follow-up |
 | --- | --- | --- |
-| [Counties](https://southjerseyreal.estate/counties) | Discovered, currently not indexed | Indexing requested |
-| [Glassboro–Camden Line](https://southjerseyreal.estate/insights/glassboro-camden-line) | Discovered, currently not indexed | Indexing requested |
-| [Before Deptford Mall](https://southjerseyreal.estate/insights/before-deptford-mall) | Unknown to Google | Indexing requested |
+| [Counties](https://southjerseyreal.estate/counties) | Discovered, currently not indexed | Indexed |
+| [Glassboro–Camden Line](https://southjerseyreal.estate/insights/glassboro-camden-line) | Discovered, currently not indexed | Indexed |
+| [Before Deptford Mall](https://southjerseyreal.estate/insights/before-deptford-mall) | Unknown to Google | Indexed |
 
 The read-only **SJRE Monthly SEO and Conversion Review** is scheduled in
 ChatGPT for the fifth of each month at 9 a.m. Eastern, starting January 5,

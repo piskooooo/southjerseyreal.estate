@@ -127,17 +127,8 @@ const breadcrumbParentByPath = new Map<string, string>([
   ["/disclaimer", "/connect"],
   ["/terms-of-service", "/connect"],
   ["/insights", "/connect"],
-  ["/insights/new-jersey-homebuying-process", "/insights"],
-  ["/insights/preparing-to-sell-a-new-jersey-home", "/insights"],
-  ["/insights/researching-a-south-jersey-property", "/insights"],
-  ["/insights/home-inspections-and-repair-questions", "/insights"],
-  ["/insights/municipal-records-permits-and-zoning", "/insights"],
-  ["/insights/questions-before-choosing-a-community", "/insights"],
-  ["/insights/coastal-property-due-diligence", "/insights"],
-  ["/insights/wells-septic-acreage-and-environmental-constraints", "/insights"],
-  ["/insights/working-with-a-real-estate-agent-in-new-jersey", "/insights"],
-  ["/insights/glassboro-camden-line", "/insights"],
-  ["/insights/before-deptford-mall", "/insights"],
+  ...seoEntries.filter(({ path }) => path.startsWith("/insights/"))
+    .map(({ path }): [string, string] => [path, "/insights"]),
 ]);
 
 const breadcrumbLabelByPath = new Map<string, string>([

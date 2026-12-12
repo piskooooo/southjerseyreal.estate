@@ -56,9 +56,10 @@ describe("navigation destinations", () => {
     const user = userEvent.setup();
     render(<EditorHarness initialRecord={seedContentRecord("/insights")} />);
     const articles = screen.getByRole("heading", { name: "Articles" }).closest("section")!;
+    const originalCount = within(articles).getAllByLabelText("Story Date").length;
     await user.click(within(articles).getByRole("button", { name: "Add" }));
     const fields = within(articles).getAllByLabelText("Story Date");
-    expect(fields).toHaveLength(12);
+    expect(fields).toHaveLength(originalCount + 1);
     expect(fields[0]).toHaveValue("");
     const added = fields.at(-1)!;
     expect(added).toHaveValue("");

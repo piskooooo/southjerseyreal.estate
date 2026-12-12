@@ -19,6 +19,7 @@ import type { CommunityMasterPlans, ContentBlock, ImageAsset, PageSection, SiteP
 import { workingWithAgentGuidePath } from "./workingWithAgentGuide";
 import { gclGuidePath, googleMapsDisclosure, legacyGoogleMapsDisclosure } from "./gclGuide";
 import { deptfordMallArticlePath } from "./deptfordMallArticle";
+import { localStoryCards } from "./localStories";
 import { buyerAgencyReviewDate, buyerGuidePath, previousBuyerReviewDate, upgradeBuyerAgencyParagraph } from "./buyerAgencyRevision";
 import { revisedHeadings } from "./insightSections";
 import {
@@ -27,7 +28,7 @@ import {
 } from "./auditContent";
 
 export const SITEWIDE_CONTENT_KEY = "__sitewide__";
-const INSIGHT_INDEX_VERSION = 4;
+const INSIGHT_INDEX_VERSION = 5;
 const INSIGHT_CONTACT_LINKS_VERSION = 1;
 const INSIGHT_NEWSLETTER_LINKS_VERSION = 1;
 const INSIGHT_AGENT_GUIDE_LINKS_VERSION = 1;
@@ -786,6 +787,11 @@ export function createManagedContentRuntime(countyContent?: CountySiteContent) {
         if (cards && newCard && !cards.some((card) => card.href === deptfordMallArticlePath)) {
           cards.push(structuredClone(newCard));
         }
+      }
+      if (typeof storedVersion === "number" && storedVersion >= 1 && storedVersion < 5) {
+        const cards = document.insightIndex!.articles;
+        const existing = new Set(cards.map(card => card.href));
+        cards.push(...structuredClone(localStoryCards.filter(card => !existing.has(card.href))));
       }
       const buyerCard = document.insightIndex?.articles.find((card) => card.href === buyerGuidePath);
       const index = document.insightIndex!;

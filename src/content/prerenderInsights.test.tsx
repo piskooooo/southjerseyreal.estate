@@ -86,7 +86,7 @@ function expectArticle(element: HTMLElement, article: InsightArticleContent) {
 describe("Insights prerender", () => {
   it("renders the complete Insights directory with its accepted card content", () => {
     const value = seed("/insights");
-    expect(value.insightIndex!.articles).toHaveLength(11);
+    expect(value.insightIndex!.articles).toHaveLength(18);
     expectIndex(parse(value), value.insightIndex!);
   });
 

@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { InsightArticlePage } from "../components/Layouts";
+import { localStoryCards } from "./localStories";
 import { insightArticles, insightIndex } from "./insights";
 import { buildGuideFinderEntries, findGuideFinderEntries } from "./guideFinder";
 import { renderInsights } from "./prerenderInsights";
@@ -70,6 +71,7 @@ describe("GCL guide", () => {
     const upgraded = normalizeManagedContent("/insights", value) as ManagedPageDocument;
     expect(upgraded.insightIndex!.articles.map((card) => card.href)).toEqual([
       original.insightIndex!.articles[0].href, path, "/insights/before-deptford-mall",
+      ...localStoryCards.map(card => card.href),
     ]);
     expect(upgraded.insightIndex!.articles[0]).toEqual(original.insightIndex!.articles[0]);
     expect(value).toEqual(original);

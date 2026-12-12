@@ -28,7 +28,7 @@ describe("public content availability", () => {
 
     expect(await loadPublishedSiteContent("/insights")).toEqual(seedPublicSiteContent());
 
-    expect(articlePaths).toHaveLength(11);
+    expect(articlePaths).toHaveLength(18);
     expect(fetchContent).toHaveBeenCalledTimes(1);
     expect(new URL(fetchContent.mock.calls[0][0]).searchParams.get("page_key"))
       .toBe(`in.(${[SITEWIDE_CONTENT_KEY, "/insights", ...articlePaths].join(",")})`);

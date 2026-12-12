@@ -189,6 +189,69 @@
     "priority": "0.65"
   },
   {
+    "path": "/insights/pitman-grove",
+    "image": "/assets/social/pitman-grove.png",
+    "shareHeading": "Why Pitman Grove\nlooks like\na wheel",
+    "title": "Why Pitman Grove Is Shaped Like a Wheel",
+    "description": "See the historic street map of Pitman Grove and trace its twelve paths from a Methodist camp meeting to a neighborhood of cottages.",
+    "changefreq": "yearly",
+    "priority": "0.65"
+  },
+  {
+    "path": "/insights/paulsboro-lighthouse",
+    "image": "/assets/social/paulsboro-lighthouse.png",
+    "shareHeading": "Why Paulsboro\nhas a lighthouse",
+    "title": "Why Paulsboro Has a Lighthouse",
+    "description": "Find out why the Tinicum Rear Range Light stands by Paulsboro’s ball fields and how two lights helped ships follow the Delaware River channel.",
+    "changefreq": "yearly",
+    "priority": "0.65"
+  },
+  {
+    "path": "/insights/patco-first-ride",
+    "image": "/assets/social/patco-first-ride.png",
+    "shareHeading": "PATCO’s first ride\nfrom Lindenwold\nto Camden",
+    "title": "PATCO’s First Ride From Lindenwold to Camden",
+    "description": "See Lindenwold station on January 4, 1969, and follow the six weeks between the first PATCO train to Camden and service to Philadelphia.",
+    "changefreq": "yearly",
+    "priority": "0.65"
+  },
+  {
+    "path": "/insights/haddonfield-dinosaur",
+    "image": "/assets/social/haddonfield-dinosaur.png",
+    "shareHeading": "Why Haddonfield\nhas a dinosaur\ndowntown",
+    "title": "Why Haddonfield Has a Dinosaur Downtown",
+    "description": "Follow Haddy from a Haddonfield marl pit to a pioneering dinosaur display in Philadelphia and a bronze statue on Kings Highway.",
+    "changefreq": "yearly",
+    "priority": "0.65"
+  },
+  {
+    "path": "/insights/camden-nipper",
+    "image": "/assets/social/camden-nipper.png",
+    "shareHeading": "Why there’s a dog\nin a Camden\ntower",
+    "title": "Why There’s a Dog in a Camden Tower",
+    "description": "How Nipper and a gramophone made their way into four stained-glass windows in Camden, and where two of the originals ended up.",
+    "changefreq": "yearly",
+    "priority": "0.65"
+  },
+  {
+    "path": "/insights/glassboro-name",
+    "image": "/assets/social/glassboro-name.png",
+    "shareHeading": "How Glassboro\ngot its name",
+    "title": "How Glassboro Got Its Name",
+    "description": "Trace Glassboro’s name from an early glassworks to the Heritage Glass Museum and a glassmaker’s mansion on Rowan University’s campus.",
+    "changefreq": "yearly",
+    "priority": "0.65"
+  },
+  {
+    "path": "/insights/woodbury-master-plan",
+    "image": "/assets/social/woodbury-master-plan.png",
+    "shareHeading": "What’s Woodbury\nplanning?",
+    "title": "Where to Find Out What Woodbury Is Planning",
+    "description": "Use Woodbury’s master plan, board agendas and approved minutes to trace an idea for Broad Street or look up a proposal for a particular address.",
+    "changefreq": "monthly",
+    "priority": "0.65"
+  },
+  {
     "path": "/insights/before-deptford-mall",
     "image": "/assets/social/deptford.png",
     "shareHeading": "Before Deptford\nMall, there was\nfarmland",

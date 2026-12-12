@@ -20,7 +20,7 @@ const checklist = `
     <path d="M143 ${y}l12 12 22-26" fill="none" stroke="var(--accent)" stroke-width="10"/>
     <path d="M197 ${y - 7}h88v11h-88z"/>`).join("")}`;
 
-const art = {
+const guides = {
   "homebuying": `
     <g transform="translate(28 0)">${house}</g>
     <path d="M0 343H420V420H0Z"/>
@@ -72,6 +72,81 @@ const art = {
     <g transform="translate(264 27) scale(1.12)">${tree}</g>
     <path d="M0 333h420v87H0Z"/>
     <path d="M193 365a70 70 0 0 1-70-70q0-33 70-128 70 95 70 128a70 70 0 0 1-70 70Z" fill="var(--accent)" stroke="white" stroke-width="9"/>`,
+  "agent": `
+    <rect x="51" y="111" width="318" height="211" rx="13" fill="white" stroke="currentColor" stroke-width="10"/>
+    <circle cx="144" cy="191" r="38" fill="var(--accent)"/>
+    <path d="M85 284a59 47 0 0 1 118 0ZM223 175h112v15H223zm0 31h80v15h-80zm0 31h92v15h-92Z"/>`,
+};
+
+const stories = {
+  "pitman-grove": `
+    <circle cx="210" cy="210" r="163" stroke="currentColor" stroke-width="12" fill="none"/>
+    ${Array.from({ length: 12 }, (_, i) => `
+      <g transform="rotate(${30 * i} 210 210)">
+        <path d="M204 48h12v104h-12Z"/>
+        <g transform="rotate(15 210 210)">
+          <path d="M192 102V73h36v29l-18 14Z" fill="white"/>
+          <path d="M205 73h10v16h-10ZM188 101l5-7 17 13 17-13 5 7-22 17Z"/>
+        </g>
+      </g>`).join("")}
+    <circle cx="210" cy="210" r="72"/>
+    <circle cx="210" cy="210" r="59" fill="white"/>
+    <path d="M157 204l53-36 53 36Zm13 8h12v32h-12zm34 0h12v32h-12zm34 0h12v32h-12Z" fill="var(--accent)"/>`,
+  "paulsboro-lighthouse": `
+    <path d="M193 89 0 43v86Zm34 0 193-46v86Z" fill="white"/>
+    <path d="M163 65l47-29 47 29Zm9 5h76v40h-76Zm-19 43h114v15H153Z"/>
+    <path d="M185 78h50v24h-50Z" fill="var(--accent)"/>
+    <circle cx="210" cy="90" r="9" fill="white"/>
+    <path d="M190 123h40v208h-40Z"/>
+    <path d="M174 125l-62 211m134-211 62 211M156 192h108m-128 68h148" stroke="currentColor" stroke-width="12"/>
+    <path d="M174 127l90 65-128 68 166 69M246 127l-90 65 128 68-166 69" stroke="currentColor" stroke-width="7" fill="none"/>
+    <path d="M0 328h420v92H0Z"/>
+    <path d="M88 353h123v9H88Zm147 0h70v9h-70Zm-72 26h95v9h-95Z" fill="var(--sky)"/>`,
+  "patco-first-ride": `
+    <path d="M152 291 54 427m214-136 98 136M87 373h246m-213-40h180" fill="none" stroke="currentColor" stroke-width="16"/>
+    <rect x="89" y="60" width="242" height="252" rx="43"/>
+    <rect x="101" y="72" width="218" height="213" rx="32" fill="white"/>
+    <path d="M101 112h218v109H101Z" fill="var(--accent)"/>
+    <rect x="169" y="87" width="82" height="198" rx="10" fill="currentColor"/>
+    <rect x="180" y="98" width="60" height="179" rx="5" fill="var(--accent)"/>
+    ${[111, 186, 261].map(x => `<rect x="${x}" y="125" width="48" height="78" rx="7" fill="currentColor"/>`).join("")}
+    <path d="M119 138h32l-32 45Zm75 0h32l-32 45Zm75 0h32l-32 45Z" fill="var(--sky)"/>
+    <circle cx="135" cy="252" r="16"/><circle cx="285" cy="252" r="16"/>
+    <circle cx="135" cy="252" r="8" fill="#f6c061"/><circle cx="285" cy="252" r="8" fill="#f6c061"/>`,
+  "haddonfield-dinosaur": `
+    <path d="M134 196q-23 37-14 69l-32 42v17h48l-20-15 34-42 32-48Zm106 6 47 64 37 8-22-17-44-60Z" fill="var(--accent)"/>
+    <path d="M16 218C82 211 112 153 177 153c48 0 58 19 94-25 12-15 28-42 55-31 17 6 23 21 49 19 19 0 16 22-3 26l-49 6c-26 8-24 43-54 66l7 65 21 16h-36l-22-63q-22 8-45 5l-15 40 27 34 22 16h-51l-34-55 12-48C104 217 55 231 16 218Z"/>
+    <path d="M95 206q107-78 154-18-74-18-154 18Z" fill="var(--accent)"/>
+    <circle cx="318" cy="114" r="6" fill="white"/>
+    <path d="M0 327h420v93H0Z"/>`,
+  "camden-nipper": `
+    <path d="M294 168c72 80-7 72-60 72l-29 35" stroke="currentColor" stroke-width="17" fill="none"/>
+    <path d="M178 47q30 70 129 112l-23 45q-85-48-186 16Z" fill="var(--accent)"/>
+    <ellipse cx="138" cy="133" rx="56" ry="99" transform="rotate(25 138 133)" stroke="white" stroke-width="9"/>
+    <path d="M107 173q-14-55 44-95-31 38-44 95Z" fill="var(--sky)"/>
+    <ellipse cx="193" cy="285" rx="101" ry="12"/>
+    <path d="M273 317h59v-38h34" stroke="currentColor" stroke-linecap="round" stroke-width="13" fill="none"/>
+    <path d="M73 288h242v16H73Zm10 58h222v14H83Z"/>
+    <path d="M93 304h202v42H93Z" fill="var(--accent)"/>
+    <path d="M163 320h62v10h-62Z" fill="white"/>`,
+  "glassboro-name": `
+    <path d="M0 340h420v80H0Z"/>
+    <path d="M77 137h42v37q0 15 21 36v130H56V210q21-21 21-36Zm-6-23h54v16H71Z" fill="white"/>
+    <path d="M70 220h12v95H70Z" fill="var(--sky)"/>
+    <path d="M182 90h44v62c0 32 33 25 33 70v118H149V222c0-45 33-38 33-70Zm-7-27h58v20h-58Z"/>
+    <path d="M203 187q-31 21-31 41v82" stroke="white" stroke-width="11" fill="none"/>
+    <path d="M298 192h39v34c48 23 38 114 4 114h-47c-34 0-44-91 4-114Zm-6-24h51v17h-51Z" fill="var(--accent)"/>
+    <path d="M307 246q-24 15-17 49" stroke="white" stroke-linecap="round" stroke-width="10" fill="none"/>`,
+  "woodbury-master-plan": `
+    <path d="M68 170l87-31 97 31 92-31v171l-92 31-97-31-87 31Z" fill="white"/>
+    <path d="M155 139v171l97 31V170Z" opacity=".15"/>
+    <path d="M68 248l87-31 97 31 92-31M95 161l34 65-21 101M171 222l27 102M305 230l22 84" stroke="var(--accent)" stroke-width="10" fill="none"/>
+    <path d="M209 179h26v170h-26Zm-18 157h62v21h-62Zm-13 21h88v15h-88Z"/>
+    <circle cx="222" cy="132" r="90"/>
+    <circle cx="222" cy="132" r="73" fill="white"/>
+    ${Array.from({ length: 12 }, (_, i) => `<path transform="rotate(${i * 30} 222 132)" d="M219 68h6v12h-6Z"/>`).join("")}
+    <path d="M193 115l29 17 35-23" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="222" cy="132" r="10" fill="var(--accent)"/>`,
   "deptford": `
     <rect x="259" y="97" width="74" height="179" rx="37" fill="white"/>
     <path d="M259 133a37 37 0 0 1 74 0Z"/>
@@ -89,10 +164,6 @@ const art = {
     <path fill="var(--accent)" d="M91 219h238v17H91Z"/>
     <rect x="156" y="78" width="108" height="18" rx="9" fill="var(--sky)"/>
     <circle cx="142" cy="268" r="15" fill="white"/><circle cx="278" cy="268" r="15" fill="white"/>`,
-  "agent": `
-    <rect x="51" y="111" width="318" height="211" rx="13" fill="white" stroke="currentColor" stroke-width="10"/>
-    <circle cx="144" cy="191" r="38" fill="var(--accent)"/>
-    <path d="M85 284a59 47 0 0 1 118 0ZM223 175h112v15H223zm0 31h80v15h-80zm0 31h92v15h-92Z"/>`,
 };
 
 const output = new URL("../public/assets/social/", import.meta.url);
@@ -102,8 +173,9 @@ try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   for (const { image, shareHeading } of entries.filter((entry) => entry.shareHeading)) {
     const name = image.split("/").pop().replace(".png", "");
-    if (!art[name]) throw new Error(`Missing article illustration for ${image}`);
-    const story = name === "glassboro-camden" || name === "deptford";
+    const story = Object.hasOwn(stories, name);
+    const illustration = story ? stories[name] : guides[name];
+    if (!illustration) throw new Error(`Missing article illustration for ${image}`);
     await page.setContent(`<!doctype html>
       <style>
         body { margin: 0; font-family: "Helvetica Neue", Arial, sans-serif;
@@ -124,7 +196,7 @@ try {
       </svg>South Jersey Real Estate</header>
       <h1></h1>
       <svg class="illustration" viewBox="0 0 420 420">
-        <circle cx="300" cy="118" r="76" fill="#f6c061"/>${art[name]}
+        <circle cx="300" cy="118" r="76" fill="#f6c061"/>${illustration}
       </svg>
       <footer><span>${story ? "Local story" : "Real estate guide"}</span>southjerseyreal.estate</footer>`);
     await page.evaluate((heading) => {

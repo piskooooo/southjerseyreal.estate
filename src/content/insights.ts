@@ -4,6 +4,7 @@ import { buyerAgencyParagraph, buyerAgencyReviewDate, buyerAgencySource } from "
 import { municipalExample, municipalExampleSources, zoningDirectorySource } from "./auditContent";
 import { gclGuide, gclGuidePath } from "./gclGuide";
 import { deptfordMallArticle, deptfordMallArticlePath } from "./deptfordMallArticle";
+import { localStories, localStoryCards } from "./localStories";
 
 export type InsightCard = {
   storyDate?: string;
@@ -136,6 +137,7 @@ export const insightIndex: InsightIndexContent = {
       summary: deptfordMallArticle.summary,
       title: deptfordMallArticle.title,
     },
+    ...localStoryCards,
   ],
 };
 
@@ -753,4 +755,5 @@ export const insightArticles: Record<string, InsightArticleContent> = {
   },
   [workingWithAgentGuidePath]: workingWithAgentGuide,
   [gclGuidePath]: gclGuide,
+  ...localStories,
 };

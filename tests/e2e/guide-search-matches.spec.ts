@@ -24,6 +24,13 @@ const deepMatches = [
   { path: "/insights/working-with-a-real-estate-agent-in-new-jersey", query: "designated agency", section: 2 },
   { path: "/insights/glassboro-camden-line", query: "Lanning Square", section: 2 },
   { path: "/insights/before-deptford-mall", query: "wetlands to its east", section: 1 },
+  { path: "/insights/pitman-grove", query: "summer cottages", section: 1 },
+  { path: "/insights/paulsboro-lighthouse", query: "Benjamin Hannold", section: 1 },
+  { path: "/insights/patco-first-ride", query: "single operator", section: 0 },
+  { path: "/insights/haddonfield-dinosaur", query: "umbrella stand", section: 0 },
+  { path: "/insights/camden-nipper", query: "Penn State", section: 1 },
+  { path: "/insights/glassboro-name", query: "fox hunting club", section: 0 },
+  { path: "/insights/woodbury-master-plan", query: "bollards", section: 0 },
 ];
 
 test.beforeEach(async ({ context, page }) => {

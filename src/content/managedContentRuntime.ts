@@ -229,6 +229,9 @@ const legacySeoDescriptions = new Map<string, string>([
 ]);
 
 const countyGuideLinks = new Map<string, ContentBlock[]>([
+  ["/counties", [
+    { tag: "A", text: "How to compare towns", href: "/insights/questions-before-choosing-a-community" },
+  ]],
   ["/camden-county", [
     { tag: "A", text: "Preparing to sell a New Jersey home", href: "/insights/preparing-to-sell-a-new-jersey-home" },
     { tag: "A", text: "Researching municipal records, permits, and zoning", href: "/insights/municipal-records-permits-and-zoning" },
@@ -627,21 +630,6 @@ export function createManagedContentRuntime(countyContent?: CountySiteContent) {
       if (guidance && !document.page.sections.some((section) => section.id === guidance.id)) {
         document.page.sections.splice(1, 0, structuredClone(guidance));
       }
-      const guideLinks = countyGuideLinks.get(pageKey);
-      if (guideLinks) {
-        const storedVersion = isObject(value) ? value.countyGuideLinksVersion : undefined;
-        // Add the selected reading links to older content once. Saved versions
-        // preserve later owner edits, reordering, and intentional removals.
-        if (typeof storedVersion !== "number" || storedVersion < COUNTY_GUIDE_LINKS_VERSION) {
-          const seedIntro = seedDocument.page.sections.find((section) => section.kind === "intro");
-          const intro = document.page.sections.find((section) => section.id === seedIntro?.id);
-          if (intro) {
-            const existingHrefs = new Set(intro.blocks.filter((block) => block.tag === "A").map((block) => block.href));
-            intro.blocks.push(...structuredClone(guideLinks.filter((block) => !existingHrefs.has(block.href))));
-          }
-        }
-        document.countyGuideLinksVersion = COUNTY_GUIDE_LINKS_VERSION;
-      }
       const seedSections = new Map(seedDocument.page.sections.map((section) => [section.id, section]));
       for (const section of document.page.sections) {
         const seedImage = seedSections.get(section.id)?.images[0];
@@ -656,6 +644,22 @@ export function createManagedContentRuntime(countyContent?: CountySiteContent) {
           thumbnailPath: "",
         };
       }
+    }
+    const guideLinks = countyGuideLinks.get(pageKey);
+    if (guideLinks) {
+      const document = normalized as ManagedPageDocument;
+      const storedVersion = isObject(value) ? value.countyGuideLinksVersion : undefined;
+      // Add the selected reading links to older content once. Saved versions
+      // preserve later owner edits, reordering, and intentional removals.
+      if (typeof storedVersion !== "number" || storedVersion < COUNTY_GUIDE_LINKS_VERSION) {
+        const seedIntro = (seed as ManagedPageDocument).page.sections.find((section) => section.kind === "intro");
+        const intro = document.page.sections.find((section) => section.id === seedIntro?.id);
+        if (intro) {
+          const existingHrefs = new Set(intro.blocks.filter((block) => block.tag === "A").map((block) => block.href));
+          intro.blocks.push(...structuredClone(guideLinks.filter((block) => !existingHrefs.has(block.href))));
+        }
+      }
+      document.countyGuideLinksVersion = COUNTY_GUIDE_LINKS_VERSION;
     }
     if (pageKey === "/about") {
       const document = normalized as ManagedPageDocument;

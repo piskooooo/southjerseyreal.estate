@@ -80,6 +80,12 @@ npx supabase functions deploy site-rebuild --no-verify-jwt
 - Cloudflare Pages is the only supported production frontend. Docker is still useful for the local Supabase test stack, but the former Unraid/GHCR deployment path is retired.
 - Keep `VITE_GA_MEASUREMENT_ID=G-97H86MNHP8` unless the user gives a new GA4 measurement ID.
 
+## Google indexing for new pages
+
+- For every new public page intended for search, including guides and local stories, verify after deployment that its canonical URL on `https://southjerseyreal.estate` returns 200, points to itself as canonical, allows crawling and indexing, appears in `/sitemap.xml`, and has a link from another public page. Exclude previews, drafts, private pages, redirects and intentional `noindex` pages.
+- Inspect that URL in Google Search Console. If it is not indexed, run **Test live URL**. If eligible, request indexing once and verify the confirmation. Report any access, quota or indexing issue and keep it open. Check for an existing request before retrying.
+- Record the URL, date and result in `docs/project-todo.md`. Keep **Indexing requested** separate from **Indexed**. At the next page release or SEO review, recheck pending URLs in URL Inspection. Mark a page indexed only when Google confirms the intended canonical URL is indexed. If it remains excluded, investigate the reported reason before resubmitting.
+
 ## Conventions
 
 - Use `rg`/`rg --files` for search and `apply_patch` for manual edits.

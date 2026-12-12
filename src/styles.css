@@ -3198,6 +3198,7 @@ p {
   font-size: 0.82rem;
 }
 
+.hub-page-counties .hub-hero-section .button,
 .resource-panel-content .button {
   grid-column: auto;
   grid-row: auto;
@@ -3213,6 +3214,7 @@ p {
   font-size: 0.82rem;
 }
 
+.hub-page-counties .hub-hero-section .button:hover,
 .hub-card-body .button:hover,
 .county-support-card .button:hover,
 .split-card .button:hover,
@@ -4916,6 +4918,7 @@ p {
   color: var(--button-text);
 }
 
+[data-theme="dark"] .hub-page-counties .hub-hero-section .button,
 [data-theme="dark"] .hub-card-body .button,
 [data-theme="dark"] .county-support-card:not(.county-support-guidance) .button,
 [data-theme="dark"] .split-card .button,
@@ -4926,6 +4929,8 @@ p {
   color: var(--link);
 }
 
+[data-theme="dark"] .hub-page-counties .hub-hero-section .button:hover,
+[data-theme="dark"] .hub-page-counties .hub-hero-section .button:focus-visible,
 [data-theme="dark"] .hub-card-body .button:hover,
 [data-theme="dark"] .hub-card-body .button:focus-visible,
 [data-theme="dark"] .county-support-card:not(.county-support-guidance) .button:hover,

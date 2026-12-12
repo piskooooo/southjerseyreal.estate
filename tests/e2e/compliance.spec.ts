@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { JSDOM } from "jsdom";
 import { insightIndex } from "../../src/content/insights";
 
 const readJson = <T,>(relativePath: string): T => JSON.parse(
@@ -251,11 +252,18 @@ test("Insights publishes an editable guide library with article metadata and sou
 });
 
 test("production artifacts include truthful sitemap metadata, canonical redirects, and non-indexable special entries", () => {
-  const sitemap = readDistFile("sitemap.xml");
-  expect(sitemap.match(/<url>/g)).toHaveLength(routes.length);
-  for (const lastmod of sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)) {
-    expect(lastmod[1]).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+  const sitemap = new JSDOM(readDistFile("sitemap.xml"), { contentType: "application/xml" });
+  const entries = [...sitemap.window.document.querySelectorAll("urlset > url")];
+  const locations = entries.map((entry) => {
+    const loc = entry.querySelectorAll(":scope > loc");
+    expect(loc).toHaveLength(1);
+    return loc[0].textContent;
+  });
+  expect(locations.sort()).toEqual(routes.map((path) => siteUrl + path).sort());
+  for (const lastmod of sitemap.window.document.querySelectorAll("lastmod")) {
+    expect(lastmod.textContent).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
   }
+  sitemap.window.close();
 
   const redirects = readDistFile("_redirects");
   expect(redirects).toContain("/home / 301");

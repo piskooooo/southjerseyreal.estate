@@ -48,8 +48,23 @@ editor, disclosure structure, town finder and article URLs remain in place.
   the generated 1200 × 630 PNG before release. County map variants are built
   by `scripts/build-county-thumbnails.mjs`.
 
-Check the exact release in Pages and the three Search Console URLs separately.
-HTTP success and indexing requests cannot establish indexing or ranking gains.
+Cloudflare Pages deployed `67c662e` on December 11, 2026. All three URLs below
+passed Google's live test. Search Console confirmed one indexing request per URL.
+Recheck the index records at the next page release or SEO review.
+
+| Canonical URL | December 11 index record before the request | Follow-up |
+| --- | --- | --- |
+| [Counties](https://southjerseyreal.estate/counties) | Discovered, currently not indexed | Indexing requested |
+| [Glassboro–Camden Line](https://southjerseyreal.estate/insights/glassboro-camden-line) | Discovered, currently not indexed | Indexing requested |
+| [Before Deptford Mall](https://southjerseyreal.estate/insights/before-deptford-mall) | Unknown to Google | Indexing requested |
+
+The read-only **SJRE Monthly SEO and Conversion Review** is scheduled in
+ChatGPT for the fifth of each month at 9 a.m. Eastern, starting January 5,
+2027. It compares the previous two calendar months, checks pending URLs and
+non-branded search activity, and reports confirmed website subscriptions and
+qualified inquiries when the underlying records are available. Missing
+evidence is reported as unavailable. The weekly newsletter and social
+scorecard runs separately.
 
 ## Owner-selected December 10 Deptford Mall Article — Published
 

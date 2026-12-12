@@ -169,6 +169,9 @@ describe("reviewed town introduction upgrades", () => {
 });
 
 const selectedCountyGuides = {
+  "/counties": [
+    { tag: "A", text: "How to compare towns", href: "/insights/questions-before-choosing-a-community" },
+  ],
   "/camden-county": [
     { tag: "A", text: "Preparing to sell a New Jersey home", href: "/insights/preparing-to-sell-a-new-jersey-home" },
     { tag: "A", text: "Researching municipal records, permits, and zoning", href: "/insights/municipal-records-permits-and-zoning" },
@@ -200,12 +203,10 @@ const selectedCountyGuides = {
 describe("selected county contextual guide links", () => {
   const guideHrefs = new Set<string>(Object.values(selectedCountyGuides).flat().map((link) => link.href));
 
-  it("seeds the selected links in all seven county introductions", () => {
-    expect(Object.keys(selectedCountyGuides).sort()).toEqual(countyNav.map((county) => county.path).sort());
-    for (const [pageKey, seed] of managedContentSeeds) {
-      if (!pageKey.endsWith("-county")) continue;
-      const document = seed as ManagedPageDocument;
-      const expected = selectedCountyGuides[pageKey as keyof typeof selectedCountyGuides] || [];
+  it("seeds the selected links on the Counties hub and in all seven county introductions", () => {
+    expect(Object.keys(selectedCountyGuides).sort()).toEqual(["/counties", ...countyNav.map((county) => county.path)].sort());
+    for (const [pageKey, expected] of Object.entries(selectedCountyGuides)) {
+      const document = managedContentSeeds.get(pageKey) as ManagedPageDocument;
       const intro = document.page.sections[0];
       expect(intro.blocks.filter((block) => guideHrefs.has(block.href || ""))).toEqual(expected);
       expect(document.page.sections.slice(1).flatMap((section) => section.blocks)
@@ -473,6 +474,7 @@ describe("website editor content normalization", () => {
       .map((block) => block.href);
 
     expect(countyLinks).toEqual([
+      "/insights/questions-before-choosing-a-community",
       "/atlantic-county",
       "/burlington-county",
       "/camden-county",

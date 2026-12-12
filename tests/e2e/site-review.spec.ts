@@ -6,6 +6,18 @@ test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
 });
 
+test("Counties links to the comparison guide before and after the town finder loads", async ({ page }) => {
+  const path = "/insights/questions-before-choosing-a-community";
+  const response = await page.goto("/counties");
+  expect(await response!.text()).toContain(`href="${path}"`);
+  await expect(page.getByRole("searchbox", { name: "Find a town" })).toBeEnabled();
+  const link = page.locator(".hub-hero-section").getByRole("link", { name: "How to compare towns" });
+  await expect(link).toHaveAttribute("href", path);
+  await link.click();
+  await expect(page).toHaveURL(path);
+  await expect(page.locator("main h1")).toContainText("Choosing a South Jersey Community");
+});
+
 test("a first visit presents all three actions above privacy choices and recent stories on both hubs", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".home-welcome-hero")).toContainText("I grew up in Deptford");

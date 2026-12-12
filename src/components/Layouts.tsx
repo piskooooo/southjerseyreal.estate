@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Search } from "lucide-react";
-import { municipalExample, municipalGuidePath, newsletterSample } from "../content/auditContent";
+import { hasValidSampleSource, municipalExample, municipalGuidePath, newsletterSeed } from "../content/auditContent";
 import { trackCommunityProfileOpen, trackFormSuccess, trackLinkClick } from "../analytics";
 import { shouldHandleInternalNavigation } from "../internalNavigation";
 import { getCommunityAnalyticsId } from "../content/communityAnalytics";
@@ -53,22 +53,6 @@ type PageProps = {
 const LIGHT_MODE_HOME_HERO_IMAGE: ImageAsset = {
   src: "/assets/home-light-hero-beach-sunrise.jpg",
   alt: "Sunrise over a South Jersey beach with ocean waves, glowing sky, and shoreline in the foreground.",
-};
-
-const DEFAULT_NEWSLETTER_CONTENT: NewsletterContent = {
-  sample: newsletterSample,
-  eyebrow: "South Jersey market updates",
-  heading: "Newsletter",
-  introduction: "Get one email a week about South Jersey homes, local development and the housing market.",
-  topics: ["Local housing trends", "County and town notes", "Buyer and seller tips", "New county and town pages"],
-  note: "No spam. No daily blast. Just useful local notes focused on South Jersey once a week.",
-  confirmationMessage: "Your email is confirmed. Welcome to the newsletter.",
-  submitLabel: "Sign Up",
-  submittingLabel: "Signing up...",
-  followupHeading: "Have a question?",
-  followupCopy: "Use the contact page for a property-specific or real estate question.",
-  followupLabel: "Contact",
-  followupPath: "/contact",
 };
 
 const CONTACT_FORM_PLACEHOLDER_TEXT = new Set(["I am looking to...", "Choose a topic"]);
@@ -1277,7 +1261,7 @@ export function NewsletterCopy({ content, isConfirmed = false, detailsOnly = fal
     <div className="newsletter-copy">
       <p className="section-eyebrow">{content.eyebrow}</p>
       <h1>{content.heading}</h1>
-      <p>{content.introduction}</p>
+      <p>{content.introduction}{content.sample?.visible && <> <a href="#newsletter-sample">Read a sample</a></>}</p>
       {isConfirmed && (
         <p className="newsletter-confirmed" role="status">
           {content.confirmationMessage}
@@ -1292,19 +1276,22 @@ export function NewsletterCopy({ content, isConfirmed = false, detailsOnly = fal
       </div>
       <p className="newsletter-note">{content.note}</p>
       {content.sample?.visible && (
-        <section className="newsletter-sample" aria-labelledby="newsletter-sample-heading">
-          <h2 id="newsletter-sample-heading">{content.sample.heading}</h2>
+        <section id="newsletter-sample" className="newsletter-sample" tabIndex={-1} aria-labelledby="newsletter-sample-heading">
           <p className="newsletter-note">{content.sample.dateLabel}</p>
+          <h2 id="newsletter-sample-heading">{content.sample.heading}</h2>
           <blockquote>
             {content.sample.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
           </blockquote>
+          {hasValidSampleSource(content.sample) && (
+            <p>Source: <a href={content.sample.sourceUrl}>{content.sample.sourceLabel}</a></p>
+          )}
         </section>
       )}
     </div>
   );
 }
 
-export function NewsletterPage({ content = DEFAULT_NEWSLETTER_CONTENT, navigate }: { content?: NewsletterContent; navigate: (path: string) => void }) {
+export function NewsletterPage({ content = newsletterSeed, navigate }: { content?: NewsletterContent; navigate: (path: string) => void }) {
   const [submitState, setSubmitState] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [submitMessage, setSubmitMessage] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");

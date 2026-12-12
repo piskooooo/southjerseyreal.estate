@@ -53,6 +53,45 @@ test("signup makes confirmation clear before submission and keeps preferences av
   for (const name of ["name", "county", "interest"]) await expect(form.locator(`[name="${name}"]`)).toBeVisible();
 });
 
+test("the sample works in static HTML and after a mobile jump without resetting the form", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("analytics-consent", "denied"));
+  const response = await page.goto("/newsletter");
+  const html = await response!.text();
+  const url = "https://42freeway.com/news/heritages-dairy-store-approved-for-glassboro-at-aura-road/";
+  expect(html).toContain('href="#newsletter-sample"');
+  expect(html).toContain(url);
+  const email = page.locator(".newsletter-form [name=email]");
+  await email.fill("example@example.org");
+  const jump = page.getByRole("link", { name: "Read a sample" });
+  await page.evaluate(() => document.fonts.ready);
+  expect(await jump.evaluate(link => link.getClientRects().length)).toBe(1);
+  await jump.click();
+  const sample = page.locator("#newsletter-sample");
+  await expect(sample).toBeFocused();
+  await expect(sample).toBeInViewport();
+  await expect(sample.getByRole("link", { name: "42 Freeway" })).toHaveAttribute("href", url);
+  await expect(email).toHaveValue("example@example.org");
+  await expect(page.locator(".newsletter-form [name=consent]")).not.toBeChecked();
+});
+
+test("relevant stories link to signup and returning via a URL counts no subscription", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("analytics-consent", "granted"));
+  await page.route("https://www.googletagmanager.com/**", route => route.fulfill({ contentType: "application/javascript", body: "" }));
+  for (const slug of ["before-deptford-mall", "glassboro-camden-line", "municipal-records-permits-and-zoning"]) {
+    await page.goto("/insights/" + slug);
+    await expect(page.locator('[data-seo-prerendered="true"]')).toHaveCount(0);
+    await expect(page.locator('.insight-related-links a[href="/newsletter"]')).toHaveText(/weekly/i);
+  }
+  await page.goto("/newsletter?confirmed=1");
+  await expect(page.locator(".newsletter-confirmed")).toBeVisible();
+  const events = await page.evaluate(() => (window.dataLayer || [])
+    .map(command => Array.from(command as ArrayLike<unknown>))
+    .filter(command => command[0] === "event").map(command => command[1]));
+  expect(events).toContain("page_view");
+  expect(events).not.toContain("sign_up");
+  expect(events).not.toContain("newsletter_signup_request");
+});
+
 test("town navigation follows the heading and mobile details span the card", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("analytics-consent", "denied"));
   await page.goto("/camden-county");

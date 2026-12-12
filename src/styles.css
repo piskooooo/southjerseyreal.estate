@@ -1509,9 +1509,23 @@ p a:focus-visible {
 }
 
 .newsletter-sample {
+  scroll-margin-top: clamp(6.25rem, 9vw, 7.5rem);
   margin-top: 2rem;
   padding-top: 1.5rem;
   border-top: 1px solid var(--card-border);
+}
+
+.newsletter-copy a {
+  color: var(--brand);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+
+.newsletter-copy a[href="#newsletter-sample"] {
+  display: inline-block;
+  max-width: 100%;
 }
 
 .newsletter-sample h2 {
@@ -3782,9 +3796,10 @@ p {
 .newsletter-copy h1 {
   max-width: 100%;
   margin-bottom: 1.5rem;
-  font-size: clamp(2.25rem, 13cqi, 5rem);
+  font-size: clamp(1.7rem, 9cqi, 3.5rem);
+  text-wrap: balance;
   font-weight: 850;
-  line-height: 0.88;
+  line-height: 1.02;
   letter-spacing: 0;
   overflow-wrap: anywhere;
   text-transform: uppercase;

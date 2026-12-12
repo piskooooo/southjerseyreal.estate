@@ -77,7 +77,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
 }
 
 function isInternalField(key: string, path: Array<string | number>) {
-  return ["id", "kind", "storagePath", "thumbnail", "thumbnailPath", "seoVersion", "insightIndexVersion", "insightContactLinksVersion", "insightAgentGuideLinksVersion", "countyGuideLinksVersion", "communitySummariesVersion", "communityDetailsVersion", "municipalExampleVersion"].includes(key)
+  return ["id", "kind", "storagePath", "thumbnail", "thumbnailPath", "seoVersion", "insightIndexVersion", "insightContactLinksVersion", "insightNewsletterLinksVersion", "insightAgentGuideLinksVersion", "countyGuideLinksVersion", "communitySummariesVersion", "communityDetailsVersion", "municipalExampleVersion"].includes(key)
     || (["path", "title"].includes(key) && path.join(".") === "page");
 }
 

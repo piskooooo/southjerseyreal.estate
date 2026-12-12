@@ -5,6 +5,7 @@ import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SitePage } from "../content/types";
+import { managedContentSeeds, type ManagedPageDocument } from "../content/siteEditor";
 import { ContactPage, NewsletterPage } from "./Layouts";
 
 type TurnstileRenderOptions = Parameters<
@@ -51,11 +52,30 @@ async function completeTurnstile(token: string) {
 describe("public cloud forms", () => {
   it("shows a dated newsletter excerpt without requiring signup", () => {
     render(<NewsletterPage navigate={vi.fn()} />);
-    expect(screen.getByRole("heading", { name: /Glassboro approves/ })).toBeVisible();
-    expect(screen.getByText("Excerpt · December 8, 2026")).toBeVisible();
+    expect(screen.getByRole("heading", { level: 1, name: "Weekly South Jersey real estate news" })).toBeVisible();
+    const jump = screen.getByRole("link", { name: "Read a sample" });
+    const email = screen.getByRole("textbox", { name: /Email/ });
+    expect(jump.compareDocumentPosition(email) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(jump).toHaveAttribute("href", "#newsletter-sample");
+    const sample = screen.getByRole("region", { name: /Glassboro approves/ });
+    expect(sample).toHaveAttribute("id", "newsletter-sample");
+    expect(sample.firstElementChild).toHaveTextContent("Excerpt · December 8, 2026");
+    expect(screen.getByRole("link", { name: "42 Freeway" })).toHaveAttribute("href", "https://42freeway.com/news/heritages-dairy-store-approved-for-glassboro-at-aura-road/");
     expect(screen.getByText(/42 Freeway reported/)).toBeVisible();
     expect(screen.getByRole("textbox", { name: /Email/ })).toHaveValue("");
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("hides the jump link with the sample and refuses unsafe sample links", () => {
+    const content = structuredClone((managedContentSeeds.get("/newsletter") as ManagedPageDocument).newsletter!);
+    content.sample!.visible = false;
+    const view = render(<NewsletterPage content={content} navigate={vi.fn()} />);
+    expect(screen.queryByRole("link", { name: "Read a sample" })).toBeNull();
+    expect(screen.queryByText(/42 Freeway reported/)).toBeNull();
+    content.sample!.visible = true;
+    content.sample!.sourceUrl = "javascript:alert(1)";
+    view.rerender(<NewsletterPage content={content} navigate={vi.fn()} />);
+    expect(screen.queryByRole("link", { name: "42 Freeway" })).toBeNull();
   });
 
   beforeEach(() => {
@@ -276,19 +296,19 @@ describe("public cloud forms", () => {
     });
   });
 
-  it("renders the double-opt-in confirmation state from the redirect URL", () => {
+  it("acknowledges a redirect without claiming the URL proves subscription", () => {
     window.history.replaceState({}, "", "/newsletter?confirmed=1");
 
     const view = render(<NewsletterPage navigate={vi.fn()} />);
 
     expect(screen.getByText(
-      "Your email is confirmed. Welcome to the newsletter.",
+      "Thanks for following the confirmation link. You can close this page.",
     )).toHaveAttribute("role", "status");
 
     window.history.replaceState({}, "", "/newsletter");
     view.rerender(<NewsletterPage navigate={vi.fn()} />);
     expect(screen.getByText(
-      "Your email is confirmed. Welcome to the newsletter.",
+      "Thanks for following the confirmation link. You can close this page.",
     )).toHaveAttribute("role", "status");
   });
 

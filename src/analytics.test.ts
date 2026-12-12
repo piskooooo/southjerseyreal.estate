@@ -265,7 +265,7 @@ describe("consent-gated GA4 tracking", () => {
     expect(JSON.stringify(events)).not.toMatch(/person(?:%40|@)example\.com|8565550199|link_text|private/i);
   });
 
-  it("emits contact_lead exactly once and keeps newsletter signups separate", async () => {
+  it("records newsletter requests separately from leads and confirmed subscriptions", async () => {
     const { setAnalyticsConsent, trackFormSuccess } = await import("./analytics");
 
     setAnalyticsConsent("granted");
@@ -285,13 +285,13 @@ describe("consent-gated GA4 tracking", () => {
         lead_source: "website_contact_form",
         lead_type: "buy_home",
       }],
-      ["event", "sign_up", {
+      ["event", "newsletter_signup_request", {
         form_name: "newsletter",
         lead_source: "website_newsletter_form",
         lead_type: "market_updates",
         method: "newsletter_form",
       }],
-      ["event", "sign_up", {
+      ["event", "newsletter_signup_request", {
         form_name: "newsletter",
         lead_source: "website_newsletter_form",
         lead_type: "other_newsletter_interest",
@@ -535,7 +535,7 @@ describe("consent-gated GA4 tracking", () => {
       }
       const internalLinks = eventsNamed("internal_link_click");
       expect(internalLinks[0]?.[2]).toMatchObject({ link_url: "/contact", county_id: "camden", community_id: "camden-city" });
-      for (const params of [internalLinks[1]?.[2], eventsNamed("outbound_click")[0]?.[2], eventsNamed("sign_up")[0]?.[2], eventsNamed("test_event")[0]?.[2], eventsNamed("phone_click")[1]?.[2], eventsNamed("email_click")[1]?.[2]]) {
+      for (const params of [internalLinks[1]?.[2], eventsNamed("outbound_click")[0]?.[2], eventsNamed("newsletter_signup_request")[0]?.[2], eventsNamed("test_event")[0]?.[2], eventsNamed("phone_click")[1]?.[2], eventsNamed("email_click")[1]?.[2]]) {
         expect(params).not.toHaveProperty("county_id");
         expect(params).not.toHaveProperty("community_id");
       }

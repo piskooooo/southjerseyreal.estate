@@ -21,11 +21,15 @@ import { gclGuidePath, googleMapsDisclosure, legacyGoogleMapsDisclosure } from "
 import { deptfordMallArticlePath } from "./deptfordMallArticle";
 import { buyerAgencyReviewDate, buyerGuidePath, previousBuyerReviewDate, upgradeBuyerAgencyParagraph } from "./buyerAgencyRevision";
 import { revisedHeadings } from "./insightSections";
-import { municipalExample, municipalExampleSources, municipalGuidePath, newsletterSample, octoberNewsletterSample, zoningDirectorySource } from "./auditContent";
+import {
+  hasValidSampleSource, matchesExcerpt, municipalExample, municipalExampleSources, municipalGuidePath,
+  newsletterSample, newsletterSeed, octoberNewsletterSample, zoningDirectorySource,
+} from "./auditContent";
 
 export const SITEWIDE_CONTENT_KEY = "__sitewide__";
 const INSIGHT_INDEX_VERSION = 4;
 const INSIGHT_CONTACT_LINKS_VERSION = 1;
+const INSIGHT_NEWSLETTER_LINKS_VERSION = 1;
 const INSIGHT_AGENT_GUIDE_LINKS_VERSION = 1;
 const COUNTY_GUIDE_LINKS_VERSION = 1;
 const insightAgentGuideLinkPaths = new Set([
@@ -112,6 +116,7 @@ export type ManagedPageDocument = {
   insightIndexVersion?: number;
   seoVersion?: number;
   insightContactLinksVersion?: number;
+  insightNewsletterLinksVersion?: number;
   insightAgentGuideLinksVersion?: number;
   countyGuideLinksVersion?: number;
   communitySummariesVersion?: number;
@@ -180,27 +185,6 @@ export const sitewideSeed: SitewideContent = {
     declineLabel: "Decline",
     acceptLabel: "Accept Analytics",
   },
-};
-
-const newsletterSeed: NewsletterContent = {
-  sample: newsletterSample,
-  eyebrow: "South Jersey market updates",
-  heading: "Newsletter",
-  introduction: "Get one email a week about South Jersey homes, local development and the housing market.",
-  topics: [
-    "Local housing trends",
-    "County and town notes",
-    "Buyer and seller tips",
-    "New county and town pages",
-  ],
-  note: "No spam. No daily blast. Just useful local notes focused on South Jersey once a week.",
-  confirmationMessage: "Your email is confirmed. Welcome to the newsletter.",
-  submitLabel: "Sign Up",
-  submittingLabel: "Signing up...",
-  followupHeading: "Have a question?",
-  followupCopy: "Use the contact page for a property-specific or real estate question.",
-  followupLabel: "Contact",
-  followupPath: "/contact",
 };
 
 const defaultActionBlocks: ContentBlock[] = [
@@ -417,6 +401,9 @@ export function createManagedContentRuntime(countyContent?: CountySiteContent) {
       ...(insightContactLinkPaths.has(entry.path)
         ? { insightContactLinksVersion: INSIGHT_CONTACT_LINKS_VERSION }
         : {}),
+      ...(insightArticle?.relatedLinks.some(link => link.href === "/newsletter")
+        ? { insightNewsletterLinksVersion: INSIGHT_NEWSLETTER_LINKS_VERSION }
+        : {}),
       ...(insightAgentGuideLinkPaths.has(entry.path)
         ? { insightAgentGuideLinksVersion: INSIGHT_AGENT_GUIDE_LINKS_VERSION }
         : {}),
@@ -562,13 +549,32 @@ export function createManagedContentRuntime(countyContent?: CountySiteContent) {
     }
     if (pageKey === "/newsletter") {
       const newsletter = (normalized as ManagedPageDocument).newsletter!;
-      if (newsletter.introduction === "A weekly real estate email for South Jersey homeowners, buyers, and locals who want to keep an eye on the market without digging through scattered reports.") {
+      if (newsletter.heading === "Newsletter") newsletter.heading = newsletterSeed.heading;
+      if (newsletter.eyebrow === "South Jersey market updates") newsletter.eyebrow = newsletterSeed.eyebrow;
+      if (newsletter.confirmationMessage === "Your email is confirmed. Welcome to the newsletter.") {
+        newsletter.confirmationMessage = newsletterSeed.confirmationMessage;
+      }
+      if (newsletter.introduction === "A weekly real estate email for South Jersey homeowners, buyers, and locals who want to keep an eye on the market without digging through scattered reports."
+        || newsletter.introduction === "Get one email a week about South Jersey homes, local development and the housing market.") {
         newsletter.introduction = newsletterSeed.introduction;
       }
+      if (newsletter.note === "No spam. No daily blast. Just useful local notes focused on South Jersey once a week.") {
+        newsletter.note = newsletterSeed.note;
+      }
       const sample = newsletter.sample;
-      if (sample && sample.heading === octoberNewsletterSample.heading && sample.dateLabel === octoberNewsletterSample.dateLabel
-        && JSON.stringify(sample.paragraphs) === JSON.stringify(octoberNewsletterSample.paragraphs)) {
+      const stored = isObject(value) && isObject(value.newsletter) ? value.newsletter.sample : undefined;
+      const hasSourceFields = isObject(stored) && ("sourceLabel" in stored || "sourceUrl" in stored);
+      if (sample && hasSourceFields) {
+        // A partially filled citation should never borrow the default story's label or URL.
+        sample.sourceLabel = typeof stored.sourceLabel === "string" ? stored.sourceLabel : "";
+        sample.sourceUrl = typeof stored.sourceUrl === "string" ? stored.sourceUrl : "";
+      }
+      if (sample && !hasSourceFields && matchesExcerpt(sample, octoberNewsletterSample)) {
         newsletter.sample = { ...structuredClone(newsletterSample), visible: sample.visible };
+      } else if (sample && sample.sourceUrl.trim() === newsletterSample.sourceUrl && !matchesExcerpt(sample, newsletterSample)) {
+        // Legacy samples have no source fields. Never inherit another story's attribution.
+        sample.sourceLabel = "";
+        sample.sourceUrl = "";
       }
     }
     if (pageKey === "/connect") {
@@ -830,6 +836,19 @@ export function createManagedContentRuntime(countyContent?: CountySiteContent) {
       }
       document.insightContactLinksVersion = INSIGHT_CONTACT_LINKS_VERSION;
     }
+    if ((seed as ManagedPageDocument).insightNewsletterLinksVersion) {
+      const document = normalized as ManagedPageDocument;
+      const storedVersion = isObject(value) ? value.insightNewsletterLinksVersion : undefined;
+      if (typeof storedVersion !== "number" || !Number.isFinite(storedVersion) || storedVersion < INSIGHT_NEWSLETTER_LINKS_VERSION) {
+        const links = document.insightArticle?.relatedLinks;
+        const link = (seed as ManagedPageDocument).insightArticle?.relatedLinks.find(item => item.href === "/newsletter");
+        if (links && link && !links.some(item => sameSiteDestination(item.href) === "/newsletter")) {
+          const contactIndex = links.findIndex(item => sameSiteDestination(item.href) === "/contact");
+          links.splice(contactIndex < 0 ? links.length : contactIndex, 0, structuredClone(link));
+        }
+      }
+      document.insightNewsletterLinksVersion = INSIGHT_NEWSLETTER_LINKS_VERSION;
+    }
     if (insightAgentGuideLinkPaths.has(pageKey)) {
       const document = normalized as ManagedPageDocument;
       const seedDocument = seed as ManagedPageDocument;
@@ -1066,6 +1085,12 @@ export function createManagedContentRuntime(countyContent?: CountySiteContent) {
   }
 
   function validateManagedContentForPublish(pageKey: string, value: ManagedContent) {
+    if (pageKey === "/newsletter") {
+      const sample = (value as ManagedPageDocument).newsletter?.sample;
+      if (sample && (sample.sourceLabel?.trim() || sample.sourceUrl?.trim()) && !hasValidSampleSource(sample)) {
+        throw new Error("Update the sample source with a label and a credential-free HTTPS link for this excerpt, or clear both fields.");
+      }
+    }
     const visit = (current: unknown, path: string[]) => {
       if (Array.isArray(current)) {
         current.forEach((item, index) => visit(item, [...path, String(index + 1)]));

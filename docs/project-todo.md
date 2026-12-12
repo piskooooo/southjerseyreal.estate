@@ -19,6 +19,21 @@ work on `southjerseyreal.estate`. Check an item only after completing its
 **Done when** test. Never place passwords, SMTP credentials, webhook URLs, lead
 data, or other secrets in this file.
 
+## Newsletter signup and sample review
+
+The weekly newsletter page links to its dated excerpt before the signup
+form. The December 8 item cites [42 Freeway's Glassboro reporting](https://42freeway.com/news/heritages-dairy-store-approved-for-glassboro-at-aura-road/).
+To replace it, edit the sample heading, date, paragraphs, source label
+and HTTPS URL together in the page editor. Clear both source fields for an
+excerpt without an external source. Hiding the sample also hides its jump link.
+The Deptford Mall and Glassboro–Camden Line stories and the municipal
+records guide include editable newsletter links under Related next steps.
+
+For [measurement](../README.md#analytics), the standalone form's
+`newsletter_signup_request` and earlier `sign_up` event both represent
+requests. Only attributable provider records establish confirmed subscribers.
+The public forms, confirmation flow and consent controls are unchanged.
+
 ## Owner-selected December 11 site review
 
 Arthur authorized the review changes together, including source delivery and
@@ -1467,7 +1482,7 @@ Google Search Console live-tested the apex URL on July 17, 2026 and reported tha
 
 **Goal:** Count successful contact inquiries as leads and keep newsletter subscriptions analytically distinct.
 
-The site sends the recommended GA4 event `generate_lead` plus the direct key event `contact_lead` after a successful contact inquiry, and `sign_up` after a successful newsletter subscription. These carry only allowlisted, low-cardinality form parameters; none sends form contents, email addresses, phone numbers, or link labels.
+The original implementation sent the GA4 event `generate_lead` plus the direct key event `contact_lead` after a successful contact inquiry and `sign_up` after an accepted newsletter request. See [current measurement](../README.md#analytics) for the replacement request event. These events carry only allowlisted, low-cardinality form parameters. None sends form contents, email addresses, phone numbers, or link labels.
 
 ### Steps
 

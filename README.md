@@ -70,7 +70,9 @@ Pushing `main` triggers a Cloudflare Pages deployment. Supabase migrations and E
 
 ## Analytics
 
-The site uses consent-gated GA4 measurement ID `G-97H86MNHP8`. It sends SPA `page_view` events, contact/navigation/link events, `generate_lead` plus `contact_lead` after a successful contact inquiry, and `sign_up` after a successful newsletter subscription. Only the direct `contact_lead` event is configured as the editable lead key event.
+The site uses consent-gated GA4 measurement ID `G-97H86MNHP8`. It sends SPA `page_view` events, contact/navigation/link events, and `generate_lead` plus `contact_lead` after a successful contact inquiry. Only the direct `contact_lead` event is configured as the editable lead key event.
+
+The standalone newsletter form emits `newsletter_signup_request` on an accepted request. This replaces the historical `sign_up` event. Both count consented form responses, including possible repeat requests. A visit to `?confirmed=1` can be repeated or shared. Count confirmed website subscribers only from attributable Brevo double opt-in records and report that count as unavailable if those records are missing.
 
 Community-interest tracking sends `community_profile_open` for an individual
 town opening, using reviewed public county/town identifiers. Contact events can

@@ -43,5 +43,6 @@ export const deptfordMallArticle: InsightArticleContent = {
   relatedLinks: [
     { label: "Explore Deptford Township", href: "/gloucester-county#deptford-township" },
     { label: "Browse Guides & Local Stories", href: "/insights" },
+    { label: "Get local stories in the weekly newsletter", href: "/newsletter" },
   ],
 };

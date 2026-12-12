@@ -179,7 +179,7 @@ for (const county of counties) {
     expect(clicks[0][2]).not.toHaveProperty("community_id");
     expect(await analyticsEvents(page, "community_profile_open")).toEqual(townEvents);
     expect(await analyticsEvents(page, "page_view")).toHaveLength(2);
-    for (const eventName of ["generate_lead", "contact_lead", "sign_up"]) {
+    for (const eventName of ["generate_lead", "contact_lead", "sign_up", "newsletter_signup_request"]) {
       expect(await analyticsEvents(page, eventName)).toEqual([]);
     }
   });

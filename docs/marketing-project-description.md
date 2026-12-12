@@ -383,8 +383,9 @@ campaigns. Bright IDX remains a deferred concept documented separately.
   email interaction events without raw contact values or arbitrary URL details.
 - **Live:** Successful contact submissions record the recommended
   `generate_lead` event and a direct `contact_lead` key event.
-- **Live:** Successful newsletter subscriptions record a separate `sign_up`
-  event rather than being counted as contact leads.
+- The standalone newsletter form records accepted requests separately as
+  `newsletter_signup_request` (previously `sign_up`). Use attributable Brevo
+  double opt-in records to count confirmed subscribers.
 - **Live:** Consented Support SJRE clicks record a privacy-safe GA4
   `outbound_click` with a dedicated `footer_support` source label.
 - **Live:** Low-cardinality event dimensions for form name, lead type, and link

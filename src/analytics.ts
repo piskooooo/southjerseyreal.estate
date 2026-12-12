@@ -393,7 +393,8 @@ export const trackFormSuccess = (formName: AnalyticsFormName, interest: string) 
     return;
   }
 
-  trackEvent("sign_up", {
+  // A successful response accepts a request. Only Brevo can verify double opt-in.
+  trackEvent("newsletter_signup_request", {
     form_name: "newsletter",
     lead_source: "website_newsletter_form",
     lead_type: leadType,

@@ -46,8 +46,42 @@ export const newsletterSample = {
   visible: true,
   heading: "Glassboro approves a new Heritage’s store near Route 55",
   dateLabel: "Excerpt · December 8, 2026",
+  sourceLabel: "42 Freeway",
+  sourceUrl: "https://42freeway.com/news/heritages-dairy-store-approved-for-glassboro-at-aura-road/",
   paragraphs: [
     "42 Freeway reported that Glassboro’s Planning Board gave final borough approval on December 1 for a Heritage’s Dairy Store at Aura and Ellis Mill Roads, near Route 55.",
     "Additional county or state approvals related to roadway access may still be needed, and no development timeline has been announced. For nearby residents, the practical items to watch are driveway access, traffic movement, stormwater work, and when construction actually begins.",
   ],
 };
+
+export const newsletterSeed = {
+  sample: newsletterSample,
+  eyebrow: "Free newsletter",
+  heading: "Weekly South Jersey real estate news",
+  introduction: "Follow local development, home prices and news from South Jersey towns.",
+  topics: ["Local housing trends", "County and town notes", "Buyer and seller tips", "New county and town pages"],
+  note: "One email a week. Unsubscribe anytime.",
+  confirmationMessage: "Thanks for following the confirmation link. You can close this page.",
+  submitLabel: "Sign Up",
+  submittingLabel: "Signing up...",
+  followupHeading: "Have a question?",
+  followupCopy: "Use the contact page for a property-specific or real estate question.",
+  followupLabel: "Contact",
+  followupPath: "/contact",
+};
+
+export function matchesExcerpt(sample: typeof newsletterSample, original: typeof octoberNewsletterSample) {
+  return sample.heading === original.heading && sample.dateLabel === original.dateLabel
+    && JSON.stringify(sample.paragraphs) === JSON.stringify(original.paragraphs);
+}
+
+export function hasValidSampleSource(sample: typeof newsletterSample) {
+  if (!sample.sourceLabel?.trim() || !sample.sourceUrl?.trim()) return false;
+  if (sample.sourceUrl.trim() === newsletterSample.sourceUrl && !matchesExcerpt(sample, newsletterSample)) return false;
+  try {
+    const url = new URL(sample.sourceUrl);
+    return url.protocol === "https:" && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}

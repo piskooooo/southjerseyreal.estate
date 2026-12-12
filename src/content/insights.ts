@@ -533,6 +533,7 @@ export const insightArticles: Record<string, InsightArticleContent> = {
     relatedLinks: [
       { label: "Research a South Jersey property", href: "/insights/researching-a-south-jersey-property" },
       { label: "Explore South Jersey counties", href: "/counties" },
+      { label: "Get weekly housing and development news", href: "/newsletter" },
       { label: "Discuss your home search", href: "/contact" },
     ],
   },

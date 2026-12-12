@@ -54,6 +54,8 @@ describe("published site review updates", () => {
   it("upgrades the old dated sample while respecting hidden samples and edits", () => {
     const saved = structuredClone(managedContentSeeds.get("/newsletter")) as ManagedPageDocument;
     const sample = saved.newsletter!.sample!;
+    Reflect.deleteProperty(sample, "sourceLabel");
+    Reflect.deleteProperty(sample, "sourceUrl");
     Object.assign(sample, {
       visible: false,
       heading: "A taste of the newsletter",
@@ -64,9 +66,74 @@ describe("published site review updates", () => {
       ],
     });
     const normalize = () => (normalizeManagedContent("/newsletter", saved) as ManagedPageDocument).newsletter!.sample!;
-    expect(normalize()).toMatchObject({ visible: false, dateLabel: "Excerpt · December 8, 2026" });
+    expect(normalize()).toMatchObject({ visible: false, dateLabel: "Excerpt · December 8, 2026", sourceLabel: "42 Freeway" });
     sample.paragraphs[0] = "An edited sample";
+    expect(normalize()).toEqual({ ...sample, sourceLabel: "", sourceUrl: "" });
+  });
+
+  it("links only the original excerpt, preserves editor choices and rejects incomplete or unsafe citations", () => {
+    const saved = structuredClone(managedContentSeeds.get("/newsletter")) as ManagedPageDocument;
+    const newsletter = saved.newsletter!;
+    newsletter.heading = "Newsletter";
+    newsletter.introduction = "Get one email a week about South Jersey homes, local development and the housing market.";
+    newsletter.note = "No spam. No daily blast. Just useful local notes focused on South Jersey once a week.";
+    newsletter.confirmationMessage = "Your email is confirmed. Welcome to the newsletter.";
+    const sample = newsletter.sample!;
+    const normalize = () => (normalizeManagedContent("/newsletter", saved) as ManagedPageDocument).newsletter!;
+    Reflect.deleteProperty(sample, "sourceLabel");
+    Reflect.deleteProperty(sample, "sourceUrl");
+    expect.soft(normalize()).toMatchObject({
+      heading: "Weekly South Jersey real estate news",
+      introduction: "Follow local development, home prices and news from South Jersey towns.",
+      note: "One email a week. Unsubscribe anytime.",
+      confirmationMessage: "Thanks for following the confirmation link. You can close this page.",
+      sample: { sourceLabel: "42 Freeway", sourceUrl: expect.stringContaining("https://42freeway.com/") },
+    });
+    newsletter.heading = "My weekly email";
+    sample.heading = "New local project";
+    expect(normalize()).toMatchObject({ heading: newsletter.heading, sample: { sourceLabel: "", sourceUrl: "" } });
+    sample.sourceUrl = "https://example.org/report";
+    expect(normalize().sample?.sourceLabel).toBe("");
+    expect(() => validateManagedContentForPublish("/newsletter", saved)).toThrow(/sample source/i);
+    sample.sourceLabel = "Township report";
+    expect(normalize().sample).toEqual(sample);
+    expect(() => validateManagedContentForPublish("/newsletter", saved)).not.toThrow();
+    for (const url of ["", "javascript:alert(1)", "https://user@example.org/", "http://example.org/"]) {
+      sample.sourceUrl = url;
+      expect(() => validateManagedContentForPublish("/newsletter", saved)).toThrow(/sample source/i);
+    }
+    sample.sourceLabel = sample.sourceUrl = "";
+    expect(() => validateManagedContentForPublish("/newsletter", saved)).not.toThrow();
+  });
+
+  it("drops a stale source on an edited excerpt without restoring one removed by the owner", () => {
+    const saved = structuredClone(managedContentSeeds.get("/newsletter")) as ManagedPageDocument;
+    const sample = saved.newsletter!.sample!;
+    const normalize = () => (normalizeManagedContent("/newsletter", saved) as ManagedPageDocument).newsletter!.sample!;
+    const heading = sample.heading;
+    sample.heading = "A different story";
+    expect(() => validateManagedContentForPublish("/newsletter", saved)).toThrow(/sample source/i);
+    expect(normalize()).toMatchObject({ sourceLabel: "", sourceUrl: "" });
+    sample.heading = heading;
+    sample.sourceLabel = sample.sourceUrl = "";
     expect(normalize()).toEqual(sample);
+  });
+
+  it.each(["before-deptford-mall", "glassboro-camden-line", "municipal-records-permits-and-zoning"])("adds a single editable newsletter link on %s", slug => {
+    const path = "/insights/" + slug;
+    const saved = structuredClone(managedContentSeeds.get(path)) as ManagedPageDocument;
+    const links = saved.insightArticle!.relatedLinks;
+    const normalize = (value: ManagedPageDocument) => normalizeManagedContent(path, value) as ManagedPageDocument;
+    const newsletterLink = links.find(link => link.href === "/newsletter");
+    expect(newsletterLink?.label).toMatch(/weekly/i);
+    links.splice(links.indexOf(newsletterLink!), 1);
+    delete saved.insightNewsletterLinksVersion;
+    const updated = normalize(saved);
+    expect(updated.insightArticle!.relatedLinks).toContainEqual(newsletterLink);
+    updated.insightArticle!.relatedLinks = structuredClone(links);
+    expect(normalize(updated).insightArticle!.relatedLinks).toEqual(links);
+    links.push({ label: "My newsletter", href: siteUrl + "/newsletter/#newsletter-sample" });
+    expect(normalize(saved).insightArticle!.relatedLinks).toEqual(links);
   });
 });
 

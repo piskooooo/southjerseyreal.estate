@@ -90,6 +90,7 @@ export const gclGuide: InsightArticleContent = {
     { label: "Check municipal records, permits, and zoning", href: "/insights/municipal-records-permits-and-zoning" },
     { label: "Explore Glassboro in Gloucester County", href: "/gloucester-county#glassboro" },
     { label: "Explore Camden City in Camden County", href: "/camden-county#camden-city" },
+    { label: "Get weekly South Jersey development news", href: "/newsletter" },
     { label: "Contact Arthur", href: "/contact" },
   ],
 };

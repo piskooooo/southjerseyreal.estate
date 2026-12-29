@@ -10,7 +10,7 @@ the canonical production site passed. The downloaded `contact-submit` source
 at that release matched `4150a58`, including the notification retry safeguard
 and the existing production fallback origin/hostname policy. Configured
 allowlists and secrets were preserved. The labeled preview delivery check and
-test-record cleanup also passed; `docs/project-todo.md` records the evidence.
+test-record cleanup also passed; `docs/TODO.md` records the evidence.
 
 ## Architecture
 
@@ -184,7 +184,7 @@ fields by town ID against `legacyCommunityDetails.json`. It replaces unchanged
 details and appends verified sources for the new figures. The [community
 review](community-profile-drafts.md#december-11-2026-expanded-detail-review)
 explains the sources, omissions and regeneration process.
-See `docs/project-todo.md` for the rewrite's review and publication status.
+See `docs/TODO.md` for the rewrite's review and publication status.
 
 Cloudflare Pages production builds are identified by `CF_PAGES=1` together with
 `CF_PAGES_BRANCH=main`. They require the Supabase URL and publishable key, and

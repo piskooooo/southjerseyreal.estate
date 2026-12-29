@@ -26,7 +26,7 @@ Inquiries require a valid way to reply. The newsletter checkbox remains
 optional and unchecked, and requires an email address when selected. A
 confirmation request alone never establishes a subscription. The new sample
 quotes the December 8 letter about Glassboro, with attribution and the
-qualification about additional approvals. The [release checklist](project-todo.md#owner-selected-december-11-site-review)
+qualification about additional approvals. The [release checklist](TODO.md#owner-selected-december-11-site-review)
 records scope and links to form verification guidance.
 
 ## December 10 Inquiry Newsletter Opt-In
@@ -35,7 +35,7 @@ Arthur approved adding a separate, optional checkbox to the Contact form on
 December 10, 2026. It starts unchecked. The inquiry can be submitted either way.
 When selected, the existing Brevo email asks the visitor to confirm their
 subscription. The newsletter audit records the form source and consent version.
-The [project checklist](project-todo.md#owner-selected-december-10-inquiry-newsletter-opt-in--published)
+The [project checklist](TODO.md#owner-selected-december-10-inquiry-newsletter-opt-in--published)
 records the release and live test evidence.
 
 ## November 15 GCL Article Release
@@ -57,7 +57,7 @@ owner-written policy wording. No form or existing consent language is changed.
 Status: implementation, local validation, independent exact-tree review, owner
 preview approval, authorized publication, and live desktop/mobile checks are
 complete. Release evidence and the GitHub workflow are recorded with the selected
-task in `docs/project-todo.md`. This is not a new legal certification or exact-wording
+task in `docs/TODO.md`. This is not a new legal certification or exact-wording
 broker approval.
 
 ## October 19 Representation Guide Preview
@@ -172,7 +172,7 @@ town identifiers, with temporary last-town context in memory and no additions
 to form submissions or private storage. It reuses the existing GA4 processor
 and consent rules. This is a technical change record, not a new legal approval
 or a claim of production activation; release/setup status is recorded in
-`docs/project-todo.md`.
+`docs/TODO.md`.
 
 ## October 17 Selected Town Introduction Rewrite
 
@@ -192,7 +192,7 @@ succeeded. Live checks confirmed all 166 introductions and dated source notes
 across seven county routes, with all 1,439 historical non-source detail blocks
 unchanged. Navigation, responsive styling, targeted accessibility, and
 denied-consent analytics checks passed; no inquiry or subscription was sent.
-Release evidence is recorded in `docs/project-todo.md`.
+Release evidence is recorded in `docs/TODO.md`.
 This record does not create a new legal approval or reopen the completed roadmap.
 
 ## Provider Directory Verification
@@ -219,7 +219,7 @@ This technical record does not satisfy the broker, owner, credential-holder, or 
 
 ## Not Applicable Yet
 
-- **Property listings/search:** Not implemented and not part of the current site roadmap. Any future listing-data project requires a separate compliance review and is tracked outside this checklist in [bright-idx-backlog.md](./bright-idx-backlog.md).
+- **Property listings/search:** Not implemented and not part of the current site roadmap. Any future listing-data project requires a separate compliance review and is tracked outside this checklist in [deferred Bright IDX backlog](./TODO.md#deferred-bright-idx-backlog).
 - **Automated marketing calls/texts:** Not implemented. The ordinary inquiry expressly excludes that consent.
 - **Paid settlement-provider cards:** Not accepted. Real-estate transaction providers remain in the unpaid directory. Paid placements are reserved for unrelated local businesses and must display `Paid advertisement` next to each placement.
 - **Reviews/testimonials:** Client feedback is contained within the About page so it does not displace the site's South Jersey real-estate and community mission. A genuine review that a customer voluntarily published does not carry a blanket separate written-consent requirement merely because it is shown here. The Google display uses Google-provided review text and author attribution, preserves Google's relevance order, displays only returned 4- and 5-star reviews, clearly states that selection, and links to every displayed source review plus the complete Google profile. The site does not claim that the selected cards are the complete or representative review history. Facebook, Zillow, and Realtor.com remain direct profile links unless a current platform-supported display method is implemented. Do not gate review requests, condition incentives on positive sentiment, alter source-platform reviews, or conceal reviews on the source platform. Seek separate permission for private communications, customer photos or video, or another use that independently requires permission.
@@ -235,7 +235,7 @@ This technical record does not satisfy the broker, owner, credential-holder, or 
 - [x] The owner accepted the current Privacy Policy, Terms of Service, Disclaimer, ordinary-inquiry authorization, and newsletter consent for project publication on July 19, 2026. This does not claim independent legal certification.
 - [x] Owner confirms the provider directory is strictly unpaid and separate from the paid advertising program for businesses outside the real-estate transaction.
 - [x] The owner reports that the broker verbally confirmed on July 25, 2026 that there is no referral, affiliate, family, ownership, or transaction-based arrangement omitted from any current directory entry. This records the owner's report and does not claim direct written confirmation received by this repository.
-- [ ] Counsel reviews any future settlement-service advertising or affiliated-business arrangement before publication. This is a conditional future-feature gate, not an active project task.
+Counsel must review any future settlement-service advertising or affiliated-business arrangement before publication. This is a conditional future-feature gate, not an active project task. The condition is recorded in [TODO.md](TODO.md#conditional-future-review).
 - [x] The owner accepted the production tracker/processor inventory summarized from the Cloudflare, Supabase, Brevo, and GA4 dashboards on July 19, 2026.
 - [x] Current REALTOR® membership is treated as owner-verified and publicly corroborated; the mark is restored without storing private membership identifiers.
 - [x] Schedule a quarterly review of license status, broker/office facts, credentials, processors/trackers, provider relationships, and public claims.

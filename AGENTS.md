@@ -25,13 +25,13 @@ This is a React/Vite rebuild of `southjerseyreal.estate`, originally cloned from
 ## Current Project Status
 
 - The selected project roadmap was completed and closed on August 7, 2026. The production website, owner reviews, and Google Business Profile ownership handoff have no active blockers.
-- `docs/project-todo.md` is the authoritative completion record. Do not report its completed roadmap items as unfinished.
+- `docs/TODO.md` is the authoritative completion record. Do not report its completed roadmap items as unfinished.
 - Routine maintenance, quarterly compliance reviews, marketing campaigns, and the deferred Bright IDX backlog are not active website tasks. Reactivate or add work only when the owner explicitly selects it.
 
 ## Start Here
 
-- Read `README.md`, then `docs/project-todo.md`, `docs/compliance-review-checklist.md`, and `docs/cloudflare-pages-supabase-brevo.md`, then the specific files you plan to touch. For county writing, also read `docs/community-profile-drafts.md`; for dark-theme work, read `docs/dark-theme-palette-review.md` and preserve the owner-approved Midnight Editorial implementation unless it is explicitly reopened.
-- Treat `docs/project-todo.md` as the source of truth for project status and any future owner-selected work. Update it only when the owner explicitly reopens or adds work, or when a selected task is actually finished.
+- Read `README.md`, then `docs/TODO.md`, `docs/compliance-review-checklist.md`, and `docs/cloudflare-pages-supabase-brevo.md`, then the specific files you plan to touch. For county writing, also read `docs/community-profile-drafts.md`; for dark-theme work, read `docs/dark-theme-palette-review.md` and preserve the owner-approved Midnight Editorial implementation unless it is explicitly reopened.
+- Treat `docs/TODO.md` as the source of truth for project status and any future owner-selected work. Find, update and close tasks there. Link focused plans and decisions without maintaining parallel lists. Update it only when the owner explicitly reopens or adds work, or when a selected task is actually finished.
 - Keep the public site safe for production: do not commit real SMTP secrets, webhook URLs, private emails beyond approved public-facing addresses, lead data, or local `.env` files.
 - Preserve the separation between content and layout.
 
@@ -84,7 +84,7 @@ npx supabase functions deploy site-rebuild --no-verify-jwt
 
 - For every new public page intended for search, including guides and local stories, verify after deployment that its canonical URL on `https://southjerseyreal.estate` returns 200, points to itself as canonical, allows crawling and indexing, appears in `/sitemap.xml`, and has a link from another public page. Exclude previews, drafts, private pages, redirects and intentional `noindex` pages.
 - Inspect that URL in Google Search Console. If it is not indexed, run **Test live URL**. If eligible, request indexing once and verify the confirmation. Report any access, quota or indexing issue and keep it open. Check for an existing request before retrying.
-- Record the URL, date and result in `docs/project-todo.md`. Keep **Indexing requested** separate from **Indexed**. At the next page release or SEO review, recheck pending URLs in URL Inspection. Mark a page indexed only when Google confirms the intended canonical URL is indexed. If it remains excluded, investigate the reported reason before resubmitting.
+- Record the URL, date and result in `docs/TODO.md`. Keep **Indexing requested** separate from **Indexed**. At the next page release or SEO review, recheck pending URLs in URL Inspection. Mark a page indexed only when Google confirms the intended canonical URL is indexed. If it remains excluded, investigate the reported reason before resubmitting.
 
 ## Conventions
 

@@ -123,7 +123,7 @@ repository.
 The site does not currently publish property listings, paid settlement-provider
 cards, live local-business advertisements, awards, a multi-agent roster, or
 automated marketing calls/texts. Future Bright MLS/IDX work remains deferred in
-`bright-idx-backlog.md` and requires its own data-display review.
+[the deferred Bright IDX backlog](TODO.md#deferred-bright-idx-backlog) and requires its own data-display review.
 
 Client feedback is limited to the About page. A genuine public review does not
 require a separate written-consent record merely because it is displayed here.

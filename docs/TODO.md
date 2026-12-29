@@ -1,6 +1,6 @@
 # South Jersey Real Estate Project Checklist
 
-Last reviewed on December 11, 2026, for the seven local stories below.
+Last checked December 28, 2026, for the seven local stories and Eastampton.
 
 **Roadmap status: Complete.** The selected roadmap closed on August 7, 2026.
 The owner separately selected the September 4 audit corrections below. Their
@@ -20,6 +20,36 @@ plans and decisions instead of maintaining parallel task lists. Check an item on
 **Done when** test. Never place passwords, SMTP credentials, webhook URLs, lead
 data, or other secrets in this file.
 
+## Current follow-up
+
+- [ ] **Woodbury posts for February 1, 2027.** Both existing drafts have a
+  10 a.m. Eastern time. Buffer still listed both as drafts on December 28.
+  No scheduled copy appeared in either queue. Confirm the intended status
+  with Arthur before scheduling either draft. Check for duplicates first.
+- [ ] **Five stories await indexing.** At the next release or SEO review,
+  check the five outstanding URLs in the table below. Verify Google's
+  canonical, eligibility and prior request status before any authorized
+  request. December 28 URL Inspection showed PATCO, Haddonfield, Camden
+  and Glassboro as unknown to Google. Woodbury was discovered but unindexed.
+  No request was made during this check.
+- [ ] **Eastampton master plan.** The [township page](https://www.eastampton.com/planning/page/municipal-master-plan)
+  opened in Chrome on December 28. It links to the [2023 adopted plan](https://www.eastampton.com/media/13106).
+  A direct document check returned HTTP 403. Confirm the document opens
+  for readers before adding it to the 49 published links.
+
+### December 28 verification
+
+- [x] URL Inspection confirmed Pitman Grove and Paulsboro lighthouse were
+  indexed. Google chose each article's own URL. Both crawls were December 12 UTC.
+- Buffer reported Pitman Grove sent on **December 22** at 3:52 p.m. Eastern
+  on [Facebook](https://www.facebook.com/1036579512822684/posts/1049483741532261)
+  and [Instagram](https://www.instagram.com/p/DhQ9DQ5lsma/). The original
+  schedule below said December 21. Paulsboro was sent December 28 at
+  [10:08 a.m. on Facebook](https://www.facebook.com/1036579512822684/posts/1055497060930929)
+  and [10:18 a.m. on Instagram](https://www.instagram.com/p/DhfzLA-oCgZ/).
+  Buffer still listed both posts for each January date as scheduled.
+  These are Buffer records. Public visibility was not checked.
+
 ## December 11, 2026 local stories
 
 Arthur authorized publishing all seven articles before scheduling their
@@ -31,7 +61,7 @@ Each canonical URL returned 200, allowed indexing, appeared in the sitemap
 and had a working directory link and sharing image. Each matched the
 production deployment. Buffer confirmed a separate automatic feed post
 on each channel for every date below at 10 a.m. Eastern. The dates identify
-scheduled posts. Publication on the networks is still in the future.
+scheduled posts. Network publication had not been verified at scheduling.
 
 Google initially reported all seven URLs unknown. All seven passed the
 Search Console live test on December 11. Google confirmed two requests
@@ -47,9 +77,8 @@ before the daily quota prevented the third.
 | Jan 25, 2027 | [Glassboro’s name](https://southjerseyreal.estate/insights/glassboro-name) | Request pending quota |
 | Feb 1, 2027 | [Woodbury master plan](https://southjerseyreal.estate/insights/woodbury-master-plan) | Request pending quota |
 
-Recheck these URLs at the next release or SEO review. Check the index,
-Google’s canonical choice and previous requests before submitting any
-remaining eligible URL when quota is available.
+See [current follow-up](#current-follow-up) for the subsequent indexing
+and posting results.
 
 ## Newsletter signup and sample review
 
@@ -175,9 +204,8 @@ is superseded or a municipality moves its files. The county route and stable
 town section ID identify each link.
 
 Linwood links to a byte-identical Internet Archive copy of the city's PDF
-because the original HTTP link failed in Chrome. Eastampton remains open for
-an accessible official plan link after its municipal site returned a security
-interstitial.
+because the original HTTP link failed in Chrome. The Eastampton site showed
+a security screen at release. See the [current check](#current-follow-up).
 
 ## Owner-selected November 15 Navigation and Consent Usability — Published
 

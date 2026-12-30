@@ -86,7 +86,7 @@ function expectArticle(element: HTMLElement, article: InsightArticleContent) {
 describe("Insights prerender", () => {
   it("renders the complete Insights directory with its accepted card content", () => {
     const value = seed("/insights");
-    expect(value.insightIndex!.articles).toHaveLength(18);
+    expect(value.insightIndex!.articles).toHaveLength(19);
     expectIndex(parse(value), value.insightIndex!);
   });
 
@@ -97,6 +97,29 @@ describe("Insights prerender", () => {
     if (path === "/insights/new-jersey-homebuying-process") {
       expect(element.querySelector(".insight-article-body > section")?.id).toBe("start-with-the-whole-housing-budget");
     }
+  });
+
+  it("publishes the two population graphics in order and keeps them with their sections", () => {
+    const path = "/insights/woolwich-swedesboro-population";
+    expect(seeded.pages.has(path)).toBe(true);
+    const value = seed(path);
+    const original = parse(accepted(value));
+    expect(original.textContent).toContain("Woolwich gained an estimated 2,269");
+    expect(original.textContent).toContain("42,221 of the 48,933");
+    const images = Array.from(original.querySelectorAll(".insight-article-body img"));
+    expect(images.map(img => img.getAttribute("src"))).toEqual([
+      "/assets/insights/population-08085.png", "/assets/insights/population-seven-counties.png",
+    ]);
+    expect(images[0].getAttribute("alt")).toContain("2.1%");
+    expect(images[1].getAttribute("alt")).toContain("Cape May");
+    expect(images.every(img => img.getAttribute("width") === "1080" && img.getAttribute("height") === "1080")).toBe(true);
+    const article = value.insightArticle!;
+    article.sections.shift();
+    const edited = parse(accepted(value));
+    expect(edited.querySelectorAll("img")).toHaveLength(1);
+    expect(edited.querySelector("img")?.getAttribute("alt")).toContain("Burlington");
+    Object.assign(article.sections[0], { figure: "unapproved-image" });
+    expect(() => accepted(value)).toThrow(/figure/i);
   });
 
   it("preserves current published directory edits, ordering and intentional removals", () => {

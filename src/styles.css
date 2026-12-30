@@ -4580,6 +4580,19 @@ p {
   line-height: 1.65;
 }
 
+.insight-population-figure {
+  display: block;
+  width: min(100%, 36rem);
+  margin-top: 1.5rem;
+  break-inside: avoid;
+}
+
+.insight-population-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .insight-article-body > section {
   scroll-margin-top: clamp(7rem, 10vw, 8.5rem);
   padding: clamp(2.5rem, 5vw, 4.5rem) 0;
@@ -5420,6 +5433,11 @@ p {
     margin-bottom: 2.5mm;
     font-size: 10.5pt;
     line-height: 1.45;
+  }
+
+  .insight-population-figure {
+    width: min(100%, 105mm);
+    margin-top: 3mm;
   }
 
   body:has(.insight-article-page) .insight-checklist {

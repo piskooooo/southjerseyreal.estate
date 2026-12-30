@@ -252,6 +252,15 @@
     "priority": "0.65"
   },
   {
+    "path": "/insights/woolwich-swedesboro-population",
+    "image": "/assets/social/woolwich-swedesboro-population.png",
+    "shareHeading": "Woolwich and\nSwedesboro\nby the numbers",
+    "title": "How Much Did Woolwich and Swedesboro Grow?",
+    "description": "Woolwich and Swedesboro share ZIP code 08085. Compare their population growth from 2020 to 2025 and see how seven South Jersey counties changed.",
+    "changefreq": "yearly",
+    "priority": "0.65"
+  },
+  {
     "path": "/insights/before-deptford-mall",
     "image": "/assets/social/deptford.png",
     "shareHeading": "Before Deptford\nMall, there was\nfarmland",

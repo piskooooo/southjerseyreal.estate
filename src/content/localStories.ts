@@ -2,6 +2,18 @@ import type { ContentBlock } from "./types";
 import type { InsightArticleContent, InsightCard } from "./insights";
 
 const date = "2026-12-11";
+const populationDate = "2026-12-30";
+export const populationStoryPath = "/insights/woolwich-swedesboro-population";
+export const populationFigures = new Map([
+  ["population-08085", {
+    src: "/assets/insights/population-08085.png",
+    alt: "Woolwich Township surrounds Swedesboro Borough. From the April 2020 estimates base to July 2025, Woolwich grew from 12,589 to 14,858 residents, up 18.0%. Swedesboro grew from 2,710 to 2,766, up 2.1%. The map shows municipal boundaries. Both use ZIP code 08085.",
+  }],
+  ["population-seven-counties", {
+    src: "/assets/insights/population-seven-counties.png",
+    alt: "Population change from April 2020 to July 2025 across seven South Jersey counties, a net gain of 48,933. Burlington +19,566 (+4.2%), Camden +12,299 (+2.3%), Gloucester +10,356 (+3.4%), Atlantic +4,116 (+1.5%), Cumberland +3,003 (+1.9%), Salem +1,457 (+2.2%), Cape May −1,864 (−2.0%).",
+  }],
+]);
 const byline = {
   author: "Arthur Pisko Jr.",
   category: "South Jersey history",
@@ -10,8 +22,8 @@ const byline = {
   readingTime: "2 minute read",
 };
 
-function source(text: string, href: string): ContentBlock {
-  return { tag: "SOURCE", text, href, accessed: date };
+function source(text: string, href: string, accessed = date): ContentBlock {
+  return { tag: "SOURCE", text, href, accessed };
 }
 
 function related(town: string, href: string) {
@@ -245,6 +257,55 @@ export const localStories: Record<string, InsightArticleContent> = {
       source("Woodbury Planning / Zoning Board, meeting agendas and minutes", "https://woodbury.nj.us/1267/Planning-Zoning-Board"),
     ],
     relatedLinks: related("Woodbury", "/gloucester-county#woodbury"),
+  },
+  [populationStoryPath]: {
+    ...byline,
+    publishedDate: populationDate,
+    reviewedDate: populationDate,
+    eyebrow: "Gloucester County",
+    category: "South Jersey population",
+    title: "How Much Did Woolwich and Swedesboro Grow?",
+    summary: "Find Swedesboro on a map and trace the borough line all the way around. On the other side, in every direction, you’re in Woolwich Township.",
+    notice: "The Census Bureau’s 2025 estimates compare the April 1, 2020 population base with July 1, 2025. The map shows municipal boundaries.",
+    sections: [
+      {
+        heading: "Two towns in 08085",
+        paragraphs: [
+          "Both towns use 08085. A home search by ZIP code can bring up listings on either side of that line.",
+          "Between April 2020 and July 2025, Woolwich gained an estimated 2,269 residents, up 18%. Swedesboro gained 56, up 2.1%. For comparison, Gloucester County as a whole grew 3.4%.",
+        ],
+        figure: "population-08085",
+        checklist: [],
+      },
+      {
+        heading: "Where the region grew",
+        paragraphs: [
+          "Across the seven South Jersey counties shown here, the estimated population rose from 1,876,418 to 1,925,351. Burlington, Camden and Gloucester accounted for 42,221 of the 48,933 additional residents.",
+          "Look at Camden and Gloucester. Camden added 1,943 more people, yet Gloucester grew faster. The difference comes down to where they started. Camden County had about 523,500 residents in April 2020, compared with about 302,300 in Gloucester.",
+          "The figures include births, deaths and moves. They can’t tell you how many homes sold or what a house on your street is worth.",
+        ],
+        figure: "population-seven-counties",
+        checklist: [],
+      },
+      {
+        heading: "Which town is the house in?",
+        paragraphs: [
+          "If two listings both say 08085, start with the municipality listed on each property’s tax record. You can use Gloucester County’s tax maps to look up an address, then keep the town, block and lot together when you check permit or zoning records.",
+        ],
+        checklist: [],
+      },
+    ],
+    sources: [
+      source("U.S. Census Bureau, New Jersey municipal estimates", "https://www.census.gov/data/tables/time-series/demo/popest/2020s-total-cities-and-towns.html", populationDate),
+      source("Gloucester County, municipal tax collector directory", "https://gloucestercountynj.gov/257/Find-Your-Tax-Collector", populationDate),
+      source("U.S. Census Bureau, 2025 municipal boundaries", "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.2025.html", populationDate),
+      source("U.S. Census Bureau, county population estimates and components of change", "https://www.census.gov/data/datasets/time-series/demo/popest/2020s-counties-total.html", populationDate),
+      source("Gloucester County, search tax maps by address or block and lot", "https://www.gloucestercountynj.gov/279/Search-Tax-Maps", populationDate),
+    ],
+    relatedLinks: [
+      ...related("Gloucester County", "/gloucester-county"),
+      { label: "Check permits and zoning records", href: "/insights/municipal-records-permits-and-zoning" },
+    ],
   },
 };
 

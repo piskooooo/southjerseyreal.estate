@@ -19,7 +19,7 @@ import type { CommunityMasterPlans, ContentBlock, ImageAsset, PageSection, SiteP
 import { workingWithAgentGuidePath } from "./workingWithAgentGuide";
 import { gclGuidePath, googleMapsDisclosure, legacyGoogleMapsDisclosure } from "./gclGuide";
 import { deptfordMallArticlePath } from "./deptfordMallArticle";
-import { localStoryCards } from "./localStories";
+import { localStoryCards, populationFigures, populationStoryPath } from "./localStories";
 import { buyerAgencyReviewDate, buyerGuidePath, previousBuyerReviewDate, upgradeBuyerAgencyParagraph } from "./buyerAgencyRevision";
 import { revisedHeadings } from "./insightSections";
 import {
@@ -28,7 +28,7 @@ import {
 } from "./auditContent";
 
 export const SITEWIDE_CONTENT_KEY = "__sitewide__";
-const INSIGHT_INDEX_VERSION = 5;
+const INSIGHT_INDEX_VERSION = 6;
 const INSIGHT_CONTACT_LINKS_VERSION = 1;
 const INSIGHT_NEWSLETTER_LINKS_VERSION = 1;
 const INSIGHT_AGENT_GUIDE_LINKS_VERSION = 1;
@@ -788,10 +788,14 @@ export function createManagedContentRuntime(countyContent?: CountySiteContent) {
           cards.push(structuredClone(newCard));
         }
       }
-      if (typeof storedVersion === "number" && storedVersion >= 1 && storedVersion < 5) {
+      if (typeof storedVersion === "number" && storedVersion >= 1 && storedVersion < 6) {
         const cards = document.insightIndex!.articles;
         const existing = new Set(cards.map(card => card.href));
-        cards.push(...structuredClone(localStoryCards.filter(card => !existing.has(card.href))));
+        // Version five already offered the original seven stories. Respect any removals.
+        const additions = localStoryCards.filter(card =>
+          (storedVersion < 5 || card.href === populationStoryPath) && !existing.has(card.href)
+        );
+        cards.push(...structuredClone(additions));
       }
       const buyerCard = document.insightIndex?.articles.find((card) => card.href === buyerGuidePath);
       const index = document.insightIndex!;
@@ -1074,6 +1078,9 @@ export function createManagedContentRuntime(countyContent?: CountySiteContent) {
       }
       if (article.sections.some((section) => section.map && section.map !== "gcl")) {
         throw new Error("Only the approved GCL map can be embedded in an Insight article.");
+      }
+      if (article.sections.some(({ figure }) => figure && (pageKey !== populationStoryPath || !populationFigures.has(figure)))) {
+        throw new Error("Choose a published population figure or clear the figure field.");
       }
     }
 

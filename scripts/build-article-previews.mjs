@@ -79,6 +79,12 @@ const guides = {
 };
 
 const stories = {
+  "woolwich-swedesboro-population": `
+    <g transform="translate(36 172) scale(.57)">${house}</g>
+    <g transform="translate(186 133) scale(.68)">${house}</g>
+    <path d="M0 362h420v58H0Z"/>
+    <path d="M52 63h178v75h-70l-25 28v-28H52Z" fill="white"/>
+    <text x="141" y="116" font-size="46" font-weight="bold" text-anchor="middle">08085</text>`,
   "pitman-grove": `
     <circle cx="210" cy="210" r="163" stroke="currentColor" stroke-width="12" fill="none"/>
     ${Array.from({ length: 12 }, (_, i) => `

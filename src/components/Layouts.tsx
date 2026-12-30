@@ -21,6 +21,7 @@ import type { ComparisonGuide } from "../content/comparisonGuides";
 import { compliance } from "../content/compliance";
 import { contactTopics, inquiryHref } from "../content/contactTopics";
 import type { InsightArticleContent, InsightIndexContent } from "../content/insights";
+import { populationFigures } from "../content/localStories";
 import { siteUrl } from "../content/seo";
 import type { ResourcePage } from "../content/resourcePages";
 import type { NewsletterContent } from "../content/siteEditor";
@@ -700,6 +701,16 @@ export function InsightsIndexPage({
   );
 }
 
+function PopulationFigure({ name }: { name: string }) {
+  const figure = populationFigures.get(name);
+  if (!figure) return null;
+  return (
+    <a className="insight-population-figure" href={figure.src}>
+      <img src={figure.src} alt={figure.alt} width={1080} height={1080} loading="lazy" />
+    </a>
+  );
+}
+
 export function InsightArticlePage({
   article,
   navigate,
@@ -757,6 +768,7 @@ export function InsightArticlePage({
                 <p key={`${section.heading}-paragraph-${paragraphIndex}`}>{paragraph}</p>
               ))}
               {section.map === "gcl" ? <GclMap key={`${index}-${section.heading}`} /> : null}
+              {section.figure && <PopulationFigure name={section.figure} />}
               {section.orderedList && section.orderedList.length > 0 ? (
                 <ol className="insight-ordered-list">
                   {section.orderedList.map((item, itemIndex) => <li key={itemIndex}>{item}</li>)}

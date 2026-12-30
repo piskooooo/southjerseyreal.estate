@@ -31,6 +31,7 @@ const deepMatches = [
   { path: "/insights/camden-nipper", query: "Penn State", section: 1 },
   { path: "/insights/glassboro-name", query: "fox hunting club", section: 0 },
   { path: "/insights/woodbury-master-plan", query: "bollards", section: 0 },
+  { path: "/insights/woolwich-swedesboro-population", query: "Woolwich gained", section: 0 },
 ];
 
 test.beforeEach(async ({ context, page }) => {

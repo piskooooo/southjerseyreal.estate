@@ -36,8 +36,8 @@ test("a first visit presents all three actions above privacy choices and recent 
     await page.goto(path);
     const latest = page.getByRole("region", { name: "Latest from South Jersey" });
     await expect(latest.getByRole("link")).toHaveCount(2);
-    await expect(latest.getByRole("link").first()).toHaveAttribute("href", "/insights/pitman-grove");
-    await expect(latest.getByRole("link").last()).toHaveAttribute("href", "/insights/paulsboro-lighthouse");
+    await expect(latest.getByRole("link").first()).toHaveAttribute("href", "/insights/woolwich-swedesboro-population");
+    await expect(latest.getByRole("link").last()).toHaveAttribute("href", "/insights/pitman-grove");
   }
 });
 

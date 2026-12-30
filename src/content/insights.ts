@@ -28,6 +28,7 @@ export type InsightSection = {
   checklist: string[];
   orderedList?: string[];
   map?: string;
+  figure?: string;
 };
 
 export type InsightArticleContent = {

@@ -77,7 +77,7 @@ describe("SEO metadata", () => {
       images.add(seo.imageUrl);
       captions.add(seo.imageAlt);
     }
-    expect(images.size).toBe(18);
+    expect(images.size).toBe(19);
     expect(captions.size).toBe(images.size);
   });
 

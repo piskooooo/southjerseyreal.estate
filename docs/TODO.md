@@ -1,6 +1,6 @@
 # South Jersey Real Estate Project Checklist
 
-Last checked December 28, 2026, for the seven local stories and Eastampton.
+Last checked December 30, 2026, for the population story and local story calendar.
 
 **Roadmap status: Complete.** The selected roadmap closed on August 7, 2026.
 The owner separately selected the September 4 audit corrections below. Their
@@ -23,15 +23,17 @@ data, or other secrets in this file.
 ## Current follow-up
 
 - [ ] **Woodbury posts for February 1, 2027.** Both existing drafts have a
-  10 a.m. Eastern time. Buffer still listed both as drafts on December 28.
+  10 a.m. Eastern time. Buffer still listed both as drafts on December 30.
   No scheduled copy appeared in either queue. Confirm the intended status
   with Arthur before scheduling either draft. Check for duplicates first.
-- [ ] **Five stories await indexing.** At the next release or SEO review,
-  check the five outstanding URLs in the table below. Verify Google's
-  canonical, eligibility and prior request status before any authorized
-  request. December 28 URL Inspection showed PATCO, Haddonfield, Camden
-  and Glassboro as unknown to Google. Woodbury was discovered but unindexed.
-  No request was made during this check.
+- [ ] **Six stories await indexing.** At the next release or SEO review,
+  inspect [Woolwich and Swedesboro](#december-30-2026-population-story)
+  and the five pending [December 11 stories](#december-11-2026-local-stories).
+  Check Google's selected canonical, eligibility and prior request status
+  before any further request. On December 30, URL Inspection still showed
+  no indexed canonical for the five earlier stories. The latest check
+  showed Woodbury as discovered and the other four as unknown to Google.
+  Only the new article received an indexing request in this review.
 - [ ] **Eastampton master plan.** The [township page](https://www.eastampton.com/planning/page/municipal-master-plan)
   opened in Chrome on December 28. It links to the [2023 adopted plan](https://www.eastampton.com/media/13106).
   A direct document check returned HTTP 403. Confirm the document opens
@@ -49,6 +51,29 @@ data, or other secrets in this file.
   and [10:18 a.m. on Instagram](https://www.instagram.com/p/DhfzLA-oCgZ/).
   Buffer still listed both posts for each January date as scheduled.
   These are Buffer records. Public visibility was not checked.
+
+## December 30, 2026 population story
+
+- [x] Publish [How Much Did Woolwich and Swedesboro Grow?](https://southjerseyreal.estate/insights/woolwich-swedesboro-population)
+  with the 08085 municipal map and seven-county chart. [Cloudflare Pages](https://a8362d1d.southjerseyreal-estate.pages.dev/insights/woolwich-swedesboro-population)
+  deployed `401d4d6`. The public URL returned 200, declared itself canonical,
+  allowed crawling and indexing, and appeared in the sitemap. Both the
+  homepage and Insights linked to the story. Mobile and desktop checks
+  confirmed the reviewed text, links, image order and descriptions.
+- [x] Run Google's live test and request indexing once. On December 30
+  Search Console found the page eligible and confirmed **Indexing requested**
+  at 2:29 p.m. Eastern. Google added it to the priority crawl queue.
+  Indexing remains unconfirmed.
+- [x] Schedule one Facebook post and one Instagram post for **Monday,
+  February 8, 2027, at 10 a.m. Eastern**, the first Monday free on both
+  calendars. Buffer confirmed both automatic feed posts, their captions,
+  the Facebook article link and both 1080 × 1080 images with alt text,
+  map first. The February 1 Woodbury drafts were unchanged.
+
+Independent source review passed. All 509 unit tests and 218 browser
+checks passed locally using the same Chromium setup as [GitHub Actions](https://github.com/piskooooo/southjerseyreal.estate/actions/runs/52823165924).
+The desktop Camden County scroll check was intermittent in local Chrome
+on both the previous revision and this release.
 
 ## December 11, 2026 local stories
 

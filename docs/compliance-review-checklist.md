@@ -12,6 +12,16 @@ only the seven South Jersey counties as service areas. There is no active
 current-site compliance remediation. Quarterly reviews and review of any future
 feature remain ongoing safeguards, not open launch blockers.
 
+## December 30, 2026 population story
+
+Arthur authorized publication of the [Woolwich and Swedesboro article](https://southjerseyreal.estate/insights/woolwich-swedesboro-population)
+and the two accompanying social posts. The article dates the Census
+estimates, identifies municipal boundaries and distinguishes population
+change from home sales and property values. The map and chart have text
+descriptions. Existing brokerage, fair housing and consent disclosures
+are unchanged. This editorial approval does not certify legal compliance.
+See the [release checks](TODO.md#december-30-2026-population-story).
+
 ## December 11 regional site review
 
 Arthur authorized the site improvements and deployment together. The release

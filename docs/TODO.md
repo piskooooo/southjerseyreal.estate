@@ -22,10 +22,11 @@ data, or other secrets in this file.
 
 ## Current follow-up
 
-- [ ] **Woodbury posts for February 1, 2027.** Both existing drafts have a
-  10 a.m. Eastern time. Buffer still listed both as drafts on December 30.
-  No scheduled copy appeared in either queue. Confirm the intended status
-  with Arthur before scheduling either draft. Check for duplicates first.
+- [x] **Woodbury posts for February 1, 2027.** On December 30, Arthur
+  confirmed both existing drafts for Monday at 10 a.m. Eastern. After a
+  duplicate check, both were scheduled in place. Buffer confirmed one
+  automatic feed post each for Facebook and Instagram with the original
+  captions, article link, photo and alt text. No duplicate appeared.
 - [ ] **Six stories await indexing.** At the next release or SEO review,
   inspect [Woolwich and Swedesboro](#december-30-2026-population-story)
   and the five pending [December 11 stories](#december-11-2026-local-stories).
@@ -68,7 +69,7 @@ data, or other secrets in this file.
   February 8, 2027, at 10 a.m. Eastern**, the first Monday free on both
   calendars. Buffer confirmed both automatic feed posts, their captions,
   the Facebook article link and both 1080 × 1080 images with alt text,
-  map first. The February 1 Woodbury drafts were unchanged.
+  map first. Arthur later confirmed the February 1 Woodbury posts separately.
 
 Independent source review passed. All 509 unit tests and 218 browser
 checks passed locally using the same Chromium setup as [GitHub Actions](https://github.com/piskooooo/southjerseyreal.estate/actions/runs/52823165924).

@@ -102,7 +102,7 @@ records were used in this review.
 ## Current page findings and next improvements
 
 The owner selected recommendation 1 in the October 16 follow-up; its verified
-production release is recorded in `docs/project-todo.md` (commit `547bc43`).
+production release is recorded in `docs/TODO.md` (commit `547bc43`).
 The owner then selected the directory in recommendation 2, requiring preservation
 of the existing aesthetic, and chose to omit the preview's copy-link control.
 Its implementation and verified production release are recorded
@@ -169,7 +169,7 @@ deep links. The observations below describe the audit before that release.
    Cloudflare deployment. Live checks verified all three initial-HTML,
    no-JavaScript, and interactive article destinations, including real
    published content and desktop/mobile styling. No inquiry or subscription
-   was submitted. See `docs/project-todo.md` for release evidence.
+   was submitted. See `docs/TODO.md` for release evidence.
    Measure county-to-article clicks and subsequent contact actions as exploratory evidence,
    retaining the consent and small-sample limits.
 4. **Rewrite repetitive town introductions. Selected, completed and published
@@ -195,7 +195,7 @@ deep links. The observations below describe the audit before that release.
    introductions in the initial HTML and interactive pages across seven county
    routes, unchanged historical details, working directory/expand controls,
    preserved styling, and no analytics when consent is denied. See
-   `docs/project-todo.md` for the release evidence.
+   `docs/TODO.md` for the release evidence.
 
 The inspected public pages were
 [Camden County](https://southjerseyreal.estate/camden-county) and

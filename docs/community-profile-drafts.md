@@ -1465,7 +1465,7 @@ Source: [Borough of Woodstown](https://www.historicwoodstown.org/), accessed Jul
   all 1,439 historical non-source detail blocks remain unchanged. Directory and
   expand/collapse controls, desktop/mobile styling in both themes, targeted
   accessibility checks, and denied-consent analytics checks passed. See
-  `docs/project-todo.md` for the release links. No form was submitted.
+  `docs/TODO.md` for the release links. No form was submitted.
 
 The immutable `legacyCommunitySummaries.json` records the August 10 checklist paragraphs and source blocks solely for a guarded content upgrade. It is comparison data, not a rendering fallback; do not regenerate it from the revised prose. Saved content versions preserve subsequent owner edits and removals.
 

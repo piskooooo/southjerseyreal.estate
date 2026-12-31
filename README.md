@@ -6,10 +6,10 @@ React/Vite source for `southjerseyreal.estate`.
 
 **Complete as of August 7, 2026.** The selected website roadmap, production
 deployment, compliance implementation, owner reviews, and Google Business
-Profile ownership handoff are finished. Follow-on owner-selected maintenance is
-tracked separately in `docs/TODO.md`. Routine operations, quarterly
-reviews, content maintenance,
-and explicitly deferred concepts are not unfinished website work.
+Profile ownership handoff are finished. The roadmap is closed; a small current
+follow-up remains in `docs/TODO.md` for indexing checks on six stories and
+reviewing the Eastampton master plan. Routine operations, quarterly reviews,
+content maintenance, and explicitly deferred concepts are not unfinished website work.
 
 The repository's latest QA recheck on August 10, 2026 passed 100 unit tests, 66
 rendered browser checks, 43 transactional database checks, Edge Function type

@@ -165,9 +165,12 @@ The read-only **SJRE Monthly SEO and Conversion Review** is scheduled in
 ChatGPT for the fifth of each month at 9 a.m. Eastern, starting January 5,
 2027. It compares the previous two calendar months, checks pending URLs and
 non-branded search activity, and reports confirmed website subscriptions and
-qualified inquiries when the underlying records are available. Missing
-evidence is reported as unavailable. The weekly newsletter and social
-scorecard runs separately.
+qualified inquiries when the underlying records are available. On December 30,
+the saved review switched to [direct Google reports](cloudflare-pages-supabase-brevo.md#community-interest-analytics)
+and retained its schedule. Search Console Performance and the correct GA4
+property both opened in Chrome. If a hosted run lacks that access, report the
+unavailable figures and include the report links and comparison dates for
+manual review. Keep newsletter and social reporting separate.
 
 ## Owner-selected December 10 Deptford Mall Article — Published
 

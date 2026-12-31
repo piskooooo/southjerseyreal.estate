@@ -129,7 +129,14 @@ skipped all three as already present; do not recreate them. The dedicated
 Mac Mini CLI service account has Viewer access only on this property, and
 connector writes remain disabled. Its local integration handoff is outside
 this repository; no credentials belong in website source or build variables.
-Windsor remains the connected source for traffic and Search Console analysis.
+
+For traffic and search reporting, open Google's own dashboards in a signed-in
+browser. Verify the `sc-domain:southjerseyreal.estate` property in Search
+Console and **Main Website** (`498019272`) in GA4. Check dates and hostname
+before comparing results. If a scheduled review cannot access either report,
+return its direct link and date range for manual review. Keep missing figures
+unavailable and continue the other checks. Do not use Windsor or a paid
+reporting service.
 
 Allow 24–48 hours after registration and new events before expecting populated
 reports; definition verification alone does not establish report population.

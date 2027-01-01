@@ -23,6 +23,7 @@ type CommunitySnapshot = {
   heading: string;
   summary: string;
   masterPlan: { label: string; href: string } | null;
+  resources: Array<{ label: string; href: string }>;
   sources: Array<{ title: string; href: string; accessed: string }>;
 };
 
@@ -37,6 +38,9 @@ async function communitySnapshots(profiles: Locator): Promise<CommunitySnapshot[
       heading: text(summary?.querySelector("h1, h2, h3, h4")?.textContent),
       summary: text(summary?.querySelector("p")?.textContent),
       masterPlan: masterPlan ? { label: text(masterPlan.textContent), href: masterPlan.getAttribute("href") || "" } : null,
+      resources: Array.from(article.querySelectorAll(".town-resources a"), (link) => ({
+        label: text(link.textContent), href: link.getAttribute("href") || "",
+      })),
       sources: Array.from(article.querySelectorAll(".content-source-note"), (note) => ({
         title: text(note.querySelector("a")?.textContent),
         href: note.querySelector("a")?.getAttribute("href") || "",

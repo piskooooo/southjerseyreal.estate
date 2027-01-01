@@ -21,7 +21,7 @@ import type { ComparisonGuide } from "../content/comparisonGuides";
 import { compliance } from "../content/compliance";
 import { contactTopics, inquiryHref } from "../content/contactTopics";
 import type { InsightArticleContent, InsightIndexContent } from "../content/insights";
-import { populationFigures } from "../content/localStories";
+import { localStoriesForTown, populationFigures } from "../content/localStories";
 import { siteUrl } from "../content/seo";
 import type { ResourcePage } from "../content/resourcePages";
 import type { NewsletterContent } from "../content/siteEditor";
@@ -96,8 +96,8 @@ const corridorTowns = new Set(["camden-city", "gloucester-city", "woodbury", "wo
 export function TownResources({ townId, navigate }: { townId?: string; navigate?: PageProps["navigate"] }) {
   if (!townId) return null;
   const link = (href: string, label: string) => navigate
-    ? <InsightLink href={href} label={label} navigate={navigate} source="town_resources" />
-    : <a href={href}>{label}</a>;
+    ? <InsightLink key={href} href={href} label={label} navigate={navigate} source="town_resources" />
+    : <a key={href} href={href}>{label}</a>;
   if (townId === "millville") return (
     <div className="town-resources">
       <p>Buying or selling a home in Millville? Arthur Pisko Jr. can help you compare recent sales or look into a specific property.</p>
@@ -112,10 +112,24 @@ export function TownResources({ townId, navigate }: { townId?: string; navigate?
   if (townId === "cherry-hill") return <p className="town-resources">
     {link(`${municipalGuidePath}#${insightSectionId(municipalExample.heading, 0)}`, "Check deck permits and shed zoning in Cherry Hill")}
   </p>;
-  if (corridorTowns.has(townId)) return <p className="town-resources">
-    {link("/insights/glassboro-camden-line", "See proposed Glassboro–Camden Line stations and route map")}
+  const stories = localStoriesForTown(townId);
+  const onCorridor = corridorTowns.has(townId);
+  if (!stories.length && !onCorridor) return null;
+  return <p className="town-resources">
+    {stories.map(({ href, title }) => link(href, title))}
+    {onCorridor && link("/insights/glassboro-camden-line", "See proposed Glassboro–Camden Line stations and route map")}
   </p>;
-  return null;
+}
+
+export function TownMasterPlan({ plan }: { plan: NonNullable<ReturnType<typeof communityMasterPlanLink>> }) {
+  return <>
+    <p className="town-card-master-plan">
+      <a href={plan.href} aria-label={plan.accessibleLabel}>{plan.label}</a>
+    </p>
+    {plan.pageHref && <p className="town-resources">
+      <a href={plan.pageHref}>{plan.town}’s master plan page</a>
+    </p>}
+  </>;
 }
 
 function TownCard({
@@ -146,11 +160,8 @@ function TownCard({
   const image = section.images[0];
   const title = headingBlock?.text || "community";
   const masterPlan = communityMasterPlanLink(masterPlans, section.id, title);
-  const masterPlanLink = masterPlan ? (
-    <p className="town-card-master-plan">
-      <a href={masterPlan.href} aria-label={masterPlan.accessibleLabel}>{masterPlan.label}</a>
-    </p>
-  ) : null;
+  const masterPlanLink = masterPlan ? <TownMasterPlan plan={masterPlan} /> : null;
+  const resources = <TownResources townId={townId} navigate={navigate} />;
   const sourceBlocks = masterPlan ? detailBlocks.filter((block) => block.tag === "SOURCE") : [];
   const profileBlocks = masterPlan ? detailBlocks.filter((block) => block.tag !== "SOURCE") : detailBlocks;
   const profileDetails = profileBlocks.length > 0
@@ -213,7 +224,7 @@ function TownCard({
             </button>
             <div id={detailsId} className="town-card-details" hidden={!expanded}>
               {masterPlanLink}
-              <TownResources townId={townId} navigate={navigate} />
+              {resources}
               {masterPlanLink ? (
                 <div className="town-card-detail-grid">
                   {profileDetails}
@@ -222,7 +233,7 @@ function TownCard({
               ) : profileDetails}
             </div>
           </>
-        ) : masterPlanLink}
+        ) : <>{masterPlanLink}{resources}</>}
       </div>
     </article>
   );

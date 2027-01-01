@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { TownResources } from "../components/Layouts";
+import { TownMasterPlan, TownResources } from "../components/Layouts";
 import { getCommunityAnalyticsId } from "./communityAnalytics";
 import { communityInformationNote } from "./compliance";
 import { communityMasterPlanLink } from "./communityMasterPlanLink";
@@ -41,7 +41,7 @@ export const renderCountyCommunities = (page: SitePage) => {
           <${headingTag}>${htmlEscape(heading?.text || "Community")}</${headingTag}>
           ${summary && summary.tag !== "SOURCE" ? `<p>${htmlEscape(summary.text)}</p>` : ""}
         </div>
-        ${plan ? `<p class="town-card-master-plan"><a href="${htmlEscape(plan.href)}" aria-label="${htmlEscape(plan.accessibleLabel)}">${htmlEscape(plan.label)}</a></p>` : ""}
+        ${plan ? renderToStaticMarkup(createElement(TownMasterPlan, { plan })) : ""}
         ${townId ? renderToStaticMarkup(createElement(TownResources, { townId })) : ""}
         ${details.length ? `<details><summary>More about ${htmlEscape(heading?.text || "this community")}</summary>
           ${details.map(block => `<p>${htmlEscape(block.text)}</p>`).join("\n          ")}

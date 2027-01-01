@@ -74,6 +74,16 @@ test("desktop header native clicks preserve the reading page while ordinary clic
   await openRoute(page, "/camden-county");
   await page.getByRole("button", { name: "Expand Cherry Hill details", exact: true }).click();
   await page.locator("#cherry-hill h3").scrollIntoViewIfNeeded();
+  // Opening a card can still be scrolling the page when the heading becomes visible.
+  // Measure the effect of the new tab from a stationary reading position.
+  await expect.poll(() => page.evaluate(async () => {
+    const start = window.scrollY;
+    for (let frame = 0; frame < 5; frame++) {
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      if (window.scrollY !== start) return false;
+    }
+    return true;
+  })).toBe(true);
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
   await openNatively(page, page.locator(".desktop-nav").getByRole("link", { name: "Counties", exact: true }), "modified");
   await expect(page.getByRole("button", { name: "Collapse Cherry Hill details", exact: true })).toBeVisible();

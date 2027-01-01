@@ -26,7 +26,7 @@ export type PageSection = {
   images: ImageAsset[];
 };
 
-export type CommunityMasterPlan = Readonly<{ label: string; url: string }>;
+export type CommunityMasterPlan = Readonly<{ label: string; url: string; pageUrl?: string }>;
 export type CountyMasterPlans = Readonly<Partial<Record<string, CommunityMasterPlan>>>;
 export type CommunityMasterPlans = Readonly<Partial<Record<string, CountyMasterPlans>>>;
 

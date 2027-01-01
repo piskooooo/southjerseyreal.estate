@@ -1,6 +1,6 @@
 # South Jersey Real Estate Project Checklist
 
-Last checked December 30, 2026, for the population story and local story calendar.
+Last checked December 31, 2026, for local story links and Eastampton’s master plan.
 
 **Roadmap status: Complete.** The selected roadmap closed on August 7, 2026.
 The owner separately selected the September 4 audit corrections below. Their
@@ -30,15 +30,43 @@ data, or other secrets in this file.
 - [ ] **Six stories await indexing.** At the next release or SEO review,
   inspect [Woolwich and Swedesboro](#december-30-2026-population-story)
   and the five pending [December 11 stories](#december-11-2026-local-stories).
-  Check Google's selected canonical, eligibility and prior request status
-  before any further request. On December 30, URL Inspection still showed
-  no indexed canonical for the five earlier stories. The latest check
-  showed Woodbury as discovered and the other four as unknown to Google.
-  Only the new article received an indexing request in this review.
-- [ ] **Eastampton master plan.** The [township page](https://www.eastampton.com/planning/page/municipal-master-plan)
-  opened in Chrome on December 28. It links to the [2023 adopted plan](https://www.eastampton.com/media/13106).
-  A direct document check returned HTTP 403. Confirm the document opens
-  for readers before adding it to the 49 published links.
+  On December 31, URL Inspection showed all five earlier stories as
+  discovered and the population story as unknown to Google. All six passed
+  live mobile checks. Only the population story received a request during
+  the December 30 review. Check eligibility, Google’s selected canonical
+  and prior requests before any further submission.
+- [x] **Prepare eight town links locally.** Camden City links to Nipper
+  and the first PATCO ride. Lindenwold links to PATCO and Haddonfield to
+  its dinosaur. Glassboro links to its name story and Woodbury to its
+  planning guide. Swedesboro and Woolwich Township both link to the
+  population story. The seven profiles add one county URL per story.
+- [x] **Verify and add Eastampton’s master plan locally.** On December 31,
+  Chrome opened the [235-page PDF](https://www.eastampton.com/media/13106)
+  from the [township page](https://www.eastampton.com/planning/page/municipal-master-plan).
+  The cover gives December 13, 2023 as the adoption date. The township
+  lists 17.19 MB. Automated requests returned HTTP 403, so the card also
+  links to the township page. The local build has 50 plans, 16 in Burlington.
+- [ ] **Verify after an approved release.** Check the plan, fallback and
+  eight story links on the live county pages before revisiting indexing.
+  These changes remain local. This check sent no indexing requests.
+
+### December 31 local checks
+
+The tests first showed the missing plan and story links, including a
+renamed Woodbury card with only a summary. The fixed build passed 511
+unit tests. The links appeared in the initial HTML and interactive cards.
+At 320, 390 and 1440 px the stories opened with matching headings and
+canonical URLs. They also worked without JavaScript at 390 px.
+
+On a summary-only card at 390 px, the resource row originally used
+only 92 of 342 available pixels. The corrected Woodbury and Eastampton
+rows matched the plan width at 320, 390, 760 and 1440 px. The renamed
+Woodbury test now checks mobile width, alignment and overflow.
+
+The desktop navigation test sometimes measured Cherry Hill while the
+card was still scrolling. Waiting for the reading position to settle
+before opening the new tab passed ten consecutive runs with the same
+two-pixel tolerance. The site’s scrolling behavior is unchanged.
 
 ### December 28 verification
 

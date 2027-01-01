@@ -313,3 +313,16 @@ export const localStoryCards: InsightCard[] = Object.entries(localStories).map(
   ([href, { category, publishedDate, reviewedDate, summary, title }]) =>
     ({ href, category, storyDate: publishedDate, reviewedDate, summary, title }),
 );
+
+// Use the reviewed town IDs so edits to a card's heading or location keep its links intact.
+const storyTowns = new Map<string, string[]>([
+  ["/insights/patco-first-ride", ["lindenwold", "camden-city"]],
+  ["/insights/haddonfield-dinosaur", ["haddonfield"]],
+  ["/insights/camden-nipper", ["camden-city"]],
+  ["/insights/glassboro-name", ["glassboro"]],
+  ["/insights/woodbury-master-plan", ["woodbury"]],
+  [populationStoryPath, ["woolwich-township", "swedesboro"]],
+]);
+
+export const localStoriesForTown = (townId: string) =>
+  localStoryCards.filter(({ href }) => storyTowns.get(href)?.includes(townId));

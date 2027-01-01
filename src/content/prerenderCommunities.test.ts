@@ -44,6 +44,43 @@ describe("county community prerender", () => {
     expect(link?.closest("article")?.querySelector(".town-card-summary")?.textContent).toContain("Deptford");
   });
 
+  it("links Eastampton Township to its adopted 2023 plan in the initial HTML", () => {
+    const main = parse(seedPublicSiteContent().pages.get("/burlington-county")!.page);
+    const links = main.querySelectorAll('a[href="https://www.eastampton.com/media/13106"]');
+    expect(links).toHaveLength(1);
+    expect(links[0].closest("article")?.id).toBe("eastampton-township");
+    const fallback = main.querySelectorAll('a[href="https://www.eastampton.com/planning/page/municipal-master-plan"]');
+    expect(fallback).toHaveLength(1);
+    expect(fallback[0].closest("article")).toBe(links[0].closest("article"));
+    expect(fallback[0].textContent).toContain("Eastampton Township");
+    expect(links[0].getAttribute("aria-label")).toBe("2023 Adopted Master Plan (PDF, 17.19 MB) for Eastampton Township");
+  });
+
+  it("links the six local stories from the towns they cover and keeps the rail guide", () => {
+    const pages = seedPublicSiteContent().pages;
+    const profiles = document.createElement("div");
+    for (const county of ["/camden-county", "/gloucester-county"]) {
+      profiles.append(parse(pages.get(county)!.page));
+    }
+    const townsByStory = {
+      "camden-nipper": ["camden-city"],
+      "patco-first-ride": ["camden-city", "lindenwold"],
+      "haddonfield-dinosaur": ["haddonfield"],
+      "glassboro-name": ["glassboro"],
+      "woodbury-master-plan": ["woodbury"],
+      "woolwich-swedesboro-population": ["swedesboro", "woolwich-township"],
+    };
+    for (const [slug, towns] of Object.entries(townsByStory)) {
+      const href = "/insights/" + slug;
+      const links = [...profiles.querySelectorAll('.town-resources a[href="' + href + '"]')];
+      expect(links.map(link => link.closest("article")?.id).sort(), slug).toEqual(towns);
+      for (const link of links) expect(link.textContent).toBe(pages.get(href)!.insightArticle!.title);
+    }
+    for (const townId of ["camden-city", "glassboro", "woodbury"]) {
+      expect(profiles.querySelector('#' + townId + ' a[href="/insights/glassboro-camden-line"]')).not.toBeNull();
+    }
+  });
+
   it("uses accepted published edits, order, and removals rather than restoring the seed town list", () => {
     const seed = structuredClone(seedPublicSiteContent().pages.get("/camden-county")!);
     const towns = seed.page.sections.filter((section) => section.kind === "town");

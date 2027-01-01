@@ -47,8 +47,24 @@ test("keeps the plan on a renamed published card and leaves removed towns out", 
   await expect(card.getByText("Published Woodbury introduction.")).toBeVisible();
   await expect(card.getByRole("button", { name: /expand/i })).toHaveCount(0);
   await expect(page.locator("article.town-card#deptford-township")).toHaveCount(0);
+  await expect(card.getByRole("link", { name: "Where to Find Out What Woodbury Is Planning" }))
+    .toHaveAttribute("href", "/insights/woodbury-master-plan");
   const plan = card.getByRole("link", { name: "2006 Master Plan for City of Woodbury", exact: true });
   await expect(plan).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const resources = card.locator(".town-resources");
+  const planRow = card.locator(".town-card-master-plan");
+  await expect(resources).toBeVisible();
+  await expect(planRow).toBeVisible();
+  const [resourceBox, planBox] = await Promise.all([resources.boundingBox(), planRow.boundingBox()]);
+  expect(planBox!.width).toBeGreaterThan(300);
+  expect(resourceBox!.width).toBeCloseTo(planBox!.width, 0);
+  expect(resourceBox!.x).toBeCloseTo(planBox!.x, 0);
+  for (const element of [resources, planRow, card]) {
+    expect(await element.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(0);
+  }
+
   await plan.click();
   await expect(page).toHaveURL(woodburyPlan);
 });

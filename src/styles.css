@@ -4172,6 +4172,7 @@ p {
   .town-card .town-card-summary p,
   .town-card .town-card-image-credit,
   .town-card .town-card-master-plan,
+  .town-card.is-summary-only .town-resources,
   .town-card .town-card-details {
     grid-column: 1 / -1;
     min-width: 0;
